@@ -64,15 +64,19 @@ else
     lmgw_source="tree $tree"
   fi
 fi
-for d in lmgw-client lmgw-api-types lmgw-update lmgw-ui-kit; do
+# The lmgw crates the build stages: the ones Kai takes by path, and what those take by path in turn.
+# lmgw-private is there because lmgw-update takes it on Windows, and cargo resolves path dependencies
+# for every target. The next crate needed is added here, nowhere else.
+staged=(lmgw-client lmgw-api-types lmgw-update lmgw-ui-kit lmgw-private)
+for d in "${staged[@]}"; do
   git -C "$lmgw" cat-file -e "$tree:crates/$d/Cargo.toml" 2>/dev/null || {
     echo "lmgw's tree ${tree:0:12} has no crates/$d" >&2
     exit 1
   }
 done
-echo "lmgw-client, lmgw-api-types, lmgw-update and lmgw-ui-kit from lmgw $lmgw_source (LMGW_PIN), via git archive in $lmgw"
+echo "${staged[*]} from lmgw $lmgw_source (LMGW_PIN), via git archive in $lmgw"
 
-# The source tarball: kai/ (tracked files, working tree state) next to lmgw/ (the four crates at
+# The source tarball: kai/ (tracked files, working tree state) next to lmgw/ (the staged crates at
 # the pinned tree and a minimal workspace root carrying the pin's [workspace.package]); the staged
 # Cargo.toml's paths are set to ../lmgw/crates/<crate>, the tarball's layout, whatever this
 # checkout's Cargo.toml says (ui/Cargo.toml's lmgw-ui-kit path, ../../lmgw/crates/lmgw-ui-kit from
@@ -82,11 +86,12 @@ rm -rf "$src" "$rpmdir/SOURCES"
 mkdir -p "$src/kai" "$src/lmgw/crates" "$rpmdir/SOURCES" "$rpmdir/out"
 git ls-files -z --cached --exclude-standard | tar --null -T - -cf - | tar -xf - -C "$src/kai"
 paths=()
-for d in lmgw-client lmgw-api-types lmgw-update lmgw-ui-kit; do paths+=("crates/$d/Cargo.toml" "crates/$d/src"); done
+for d in "${staged[@]}"; do paths+=("crates/$d/Cargo.toml" "crates/$d/src"); done
 paths+=("crates/lmgw-ui-kit/assets")  # kit.css and profiles.css, which the page's index.html links
 git -C "$lmgw" archive --format=tar "$tree" -- "${paths[@]}" | tar -xf - -C "$src/lmgw"
 {
-  printf '[workspace]\nresolver = "2"\nmembers = ["crates/lmgw-api-types", "crates/lmgw-client", "crates/lmgw-update", "crates/lmgw-ui-kit"]\n\n'
+  members=$(printf '"crates/%s", ' "${staged[@]}")
+  printf '[workspace]\nresolver = "2"\nmembers = [%s]\n\n' "${members%, }"
   git -C "$lmgw" show "$tree:Cargo.toml" | awk '/^\[workspace\.package\]/{p=1;print;next} /^\[/{p=0} p&&NF'
 } > "$src/lmgw/Cargo.toml"
 sed -i -E 's#^(lmgw-(client|update) = \{ path = )"[^"]+"#\1"../lmgw/crates/lmgw-\2"#' "$src/kai/Cargo.toml"

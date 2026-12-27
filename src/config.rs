@@ -176,6 +176,8 @@ pub struct Config {
     pub approvals: crate::approvals::settings::ApprovalsConfig,
     pub jobs: crate::jobs::settings::JobsConfig,
     pub window: WindowConfig,
+    /// `[ui]`: the language of what Kai shows (`crate::i18n`).
+    pub ui: crate::i18n::UiConfig,
     pub browser: crate::browser::settings::BrowserConfig,
 }
 

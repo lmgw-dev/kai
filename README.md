@@ -116,7 +116,7 @@ again.</sub>
 
 - **KDE Plasma 6 on Wayland**, with PipeWire. Kai is packaged as an x86_64 RPM, built on current
   Fedora.
-- **lmgw 0.6.0 or later, with device pairing over TLS** (its device listener), on this machine or
+- **lmgw 0.9.0 or later, with device pairing over TLS** (its device listener), on this machine or
   reachable over the network, with
   - a chat model (one with vision for the tools that look at the screen), and
   - speech-to-text and text-to-speech models set up for voice: **Settings → Chat → Voice** in lmgw,
@@ -147,22 +147,23 @@ Kai and lmgw talk over an encrypted, mutually authenticated link: Kai makes a ke
 you pair it, and lmgw gives it a certificate for that key.
 
 1. Start **Kai** from the application menu. It shows up in the tray as "not paired".
-2. In lmgw's dashboard, open **Usage → Keys & budgets** and choose **Pair a device…**. Give it a
-   name, pick what it may use, and for the desktop tools a label under **hosts tools as**. Models
-   then see the tools as `<label>__<tool>`, for example `kai__window_list`. For Kai on the same
-   machine as lmgw, the device is on **this computer**.
+2. In lmgw's dashboard, open **Apps & devices** (under **Connect**) and choose **Pair a device…**.
+   Give it a name, pick what it may use, and for the desktop tools a label under **hosts tools
+   as**. Models then see the tools as `<label>__<tool>`, for example `kai__window_list`. For Kai
+   on the same machine as lmgw, the device is on **this computer**.
 3. lmgw shows a pairing link. Click it, or paste it into the dialog from Kai's tray menu (**Pair
    with lmgw…**). Kai shows what it is about to pair with and asks you to confirm, then makes its
    key, enrols it with lmgw, keeps the key in KWallet and switches **Start with Plasma** on.
-4. Kai shows a code, and lmgw's Devices card shows one for the new device. When they match, click
-   **Confirm** there; Kai connects at its next try (within 30 s, `retry_max_s` under `[lmgw]`).
+4. Kai shows a code, and lmgw shows one for the new device, in the pairing dialog and on the
+   device's page (**Usage → Keys & budgets**). When they match, click **Confirm** there; Kai
+   connects at its next try (within 30 s, `retry_max_s` under `[lmgw]`).
 5. On its first connection Kai creates the Chat folder **Kai**. In lmgw's Chat, open that folder's
    **Folder settings**, choose its **Model**, switch on **Ongoing conversation** (with the idle time
    after which a new conversation starts) and set **Retention**. Until the folder is ready, Kai
    lists the missing steps in a notification and in the tray tooltip.
 
 The key never leaves your desktop, and the pairing belongs to Kai alone. It has a name, you can
-revoke it on the same lmgw page at any time, and it never reaches lmgw's admin side. Its certificate
+revoke it on its page in lmgw at any time, and it never reaches lmgw's admin side. Its certificate
 lasts a year by default; Kai says when it is due, and you pair it again.
 
 **Open in lmgw** opens lmgw's dashboard at the address lmgw itself gives Kai. When Kai runs on
@@ -198,8 +199,10 @@ echo "Two lines on PipeWire" | kai model <alias>   # ask one of lmgw's models th
 
 Settings live in `~/.config/kai/config.toml` (`$XDG_CONFIG_HOME/kai/config.toml`). Every key is
 optional, and an unknown key is an error rather than silently ignored. The easiest way to change
-them is the tray's **Settings…**: it lists every key with its default, says when a change needs a
-restart, and keeps your comments in the file. A few worth knowing:
+them is the tray's **Settings…**. It opens on its General page: every setting in plain words, by
+section, each section folded with its rare tuning under **Advanced**, and each setting's
+explanation behind its ⓘ (the filter looks through all of them). It says when a change needs a
+restart, offers to restart Kai, and keeps your comments in the file. A few worth knowing:
 
 ```toml
 [voice]
@@ -218,6 +221,9 @@ look = "my-vision-model"      # the lmgw alias the look helper uses (default: th
 
 [weather]
 places = { home = "53.5511,9.9937" }
+
+[ui]
+language = "en"               # en | de | fr | es: the tray, the dialogs, the notifications and the settings window
 
 [policy.tools]
 clipboard_get = "allow"       # allow | allow_trusted | confirm | deny | off
@@ -295,7 +301,8 @@ approvals and devices that host tools are general lmgw features that any client 
 "Asked about" means a dialog on your desktop, or the approval card when the call waits in an lmgw
 conversation. For a caller you trust, the dialog has an **Always allow** box: tick it and allow, and
 Kai sets that tool to `allow_trusted`, so it runs without the dialog from then on (the tray's
-**Settings…** → **Tools** changes it back). A call you already approved in lmgw's dashboard is not asked about again. While the
+**Settings…** → **Tools** changes it back). `run_command`, `type_text`, `key_press`, `ui_press`,
+routines and the configuration tools have no such box: those are widened in **Settings…** only. A call you already approved in lmgw's dashboard is not asked about again. While the
 screen is locked, no card shows. Overlays are sandboxed: no network, no sound, no popups, and an
 MCP App's view reaches only its own server's tools.
 

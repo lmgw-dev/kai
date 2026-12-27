@@ -59,6 +59,13 @@
       lastWidth = width;
       busy = !!model.busy;
       typedText = model.typed || "";
+      // The page's own words in the owner's language; English stays where Kai sent none.
+      const l = model.labels || {};
+      if (l.decline) $("decline").textContent = l.decline;
+      if (l.approve) $("approve").textContent = l.approve;
+      if (l.more) $("more").textContent = l.more;
+      if (l.arming) $("arming").textContent = l.arming;
+      if (l.args) $("args").setAttribute("aria-label", l.args);
       text("heading", model.heading);
       text("asked", model.asked);
       text("count", model.count);

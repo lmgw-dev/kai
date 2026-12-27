@@ -1,22 +1,29 @@
-//! The Settings page: every setting of Kai's configuration in the words of Kai's settings catalog
-//! (the owner's ruling, 2026-10-19: no setting is shown by its raw configuration key). The
+//! The General page: every setting of Kai's configuration in the words of Kai's settings catalog
+//! (the owner's rule of 2026-10-19: never a raw text field labelled with a config key). The
 //! sections come in the catalog's order, each with its everyday settings first and its rare tuning
 //! folded under "Advanced"; a setting shows its label, its help line, its unit after the control
 //! and a control of its kind. The key itself is only the row's tooltip. Every control saves the
 //! moment it changes (a text when it is left or Enter is pressed), and a refusal says why under
 //! the field, naming settings by their labels.
 //!
+//! The page reads in `ui.language`: the catalog's words are looked up by their English wording
+//! (`crate::i18n::tr`, `i18n/page/<code>.po`). A help line is behind its ⓘ, and a section starts
+//! folded and stays as the owner left it (`app::remembered`).
+//!
 //! The Conversation is a choice of its own (`Control::SharedName`): the conversation every Kai
 //! client shares, or one of this computer's own under a name of its own.
 
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use lmgw_ui_kit::widgets::{Field, Section};
+use lmgw_ui_kit::widgets::{Ico, Section};
 use serde_json::Value;
 
 use crate::api;
-use crate::app::{Ctx, Note, NoteSignal, NoteView, PageHead, run, run_saying};
+use crate::app::{
+    Ctx, InfoButton, Note, NoteSignal, NoteView, PageHead, remembered, run, run_saying,
+};
 use crate::firefox::FirefoxExtension;
+use crate::i18n::{t, tf, tr};
 use crate::model::{self, SectionView};
 use crate::wire::{Control, Request, Source};
 
@@ -35,10 +42,10 @@ pub(crate) fn SettingsPage() -> impl IntoView {
         Memo::new(move |_| layout.with(|l| l.iter().map(|s| s.id.clone()).collect::<Vec<_>>()));
     let filtering = Signal::derive(move || !filter.get().trim().is_empty());
     view! {
-        <PageHead title="Settings"
-            sub="How Kai behaves on this computer; a change is saved as you make it">
-            <input class="input search" type="search" placeholder="Find a setting"
-                aria-label="Find a setting"
+        <PageHead title=t("General") ico=Ico::Sliders
+            sub=t("How Kai behaves on this computer; a change is saved as you make it")>
+            <input class="input search" type="search" placeholder=t("Find a setting")
+                aria-label=t("Find a setting")
                 prop:value=move || filter.get()
                 on:input=move |ev| filter.set(event_target_value(&ev))/>
         </PageHead>
@@ -47,19 +54,23 @@ pub(crate) fn SettingsPage() -> impl IntoView {
                 <SectionBlock id=id layout=layout filtering=filtering/>
             </For>
             <Show when=move || ids.get().is_empty()>
-                <p class="empty">"No setting matches."</p>
+                <p class="empty">{t("No setting matches.")}</p>
             </Show>
         </div>
     }
 }
 
-/// One section: its everyday settings, then "Advanced" (folded unless a filter is narrowing).
+/// One section: its everyday settings, then "Advanced" (folded unless a filter is narrowing). Both
+/// start folded and stay as the owner left them.
 #[component]
 fn SectionBlock(
     id: String,
     layout: Memo<Vec<SectionView>>,
     filtering: Signal<bool>,
 ) -> impl IntoView {
+    let ctx = expect_context::<Ctx>();
+    let open = remembered(ctx, format!("general:{id}"), false);
+    let advanced_open = remembered(ctx, format!("general:{id}:advanced"), false);
     // The Firefox section starts with the extension's block: connected now, and the install entry.
     let firefox = id == "browser";
     let section = Memo::new(move |_| {
@@ -67,18 +78,25 @@ fn SectionBlock(
             .with(|l| l.iter().find(|s| s.id == id).cloned())
             .unwrap_or_default()
     });
-    let title = section.with_untracked(|s| s.label.clone());
+    let title = tr(&section.with_untracked(|s| s.label.clone()));
     let count = Signal::derive(move || section.with(|s| s.len()).to_string());
     let main = Memo::new(move |_| section.with(|s| s.main.clone()));
     let advanced = Memo::new(move |_| section.with(|s| s.advanced.clone()));
     let advanced_len = Memo::new(move |_| section.with(|s| s.advanced_len()));
     view! {
-        <Section title=title count=count force_open=filtering>
+        <Section title=title count=count open=open force_open=filtering>
             {firefox.then(|| view! { <FirefoxExtension/> })}
             <GroupList groups=main/>
             <Show when=move || { advanced_len.get() > 0 }>
-                <details class="adv" prop:open=move || filtering.get()>
-                    <summary>{move || format!("Advanced ({})", advanced_len.get())}</summary>
+                <details class="adv" prop:open=move || filtering.get() || advanced_open.get()
+                    on:toggle=move |ev| {
+                        // Only the owner's own click counts: a filter holds it open by itself.
+                        if !filtering.get_untracked() {
+                            let el: web_sys::HtmlDetailsElement = event_target(&ev);
+                            advanced_open.set(el.open());
+                        }
+                    }>
+                    <summary>{move || tf("Advanced ({})", &[&advanced_len.get().to_string()])}</summary>
                     <GroupList groups=advanced/>
                 </details>
             </Show>
@@ -100,16 +118,19 @@ fn GroupList(groups: Memo<Groups>) -> impl IntoView {
                         g.iter().find(|(x, _)| *x == n).map(|(_, k)| k.clone()).unwrap_or_default()
                     })
                 });
+                // One card per group, as lmgw boxes a group of rows (kit.css `.boxed`).
                 let rows = view! {
-                    <For each=move || keys.get() key=|k| k.clone() let:key>
-                        <SettingRow key=key/>
-                    </For>
+                    <div class="boxed">
+                        <For each=move || keys.get() key=|k| k.clone() let:key>
+                            <SettingRow key=key/>
+                        </For>
+                    </div>
                 };
                 match name {
                     None => rows.into_any(),
                     Some(title) => view! {
                         <div class="subsec">
-                            <div class="subsec-head">{title}</div>
+                            <div class="pref-head"><h2>{tr(&title)}</h2></div>
                             {rows}
                         </div>
                     }
@@ -200,16 +221,17 @@ fn SettingRow(key: String) -> impl IntoView {
             run(ctx, request, note);
         }
     };
-    let label = meta.label.clone();
+    let label = tr(&meta.label);
     let editor = match control.clone() {
         Control::Switch => {
             let send = send.clone();
+            // lmgw's switch (kit.css `.switch`): a `role="switch"` button, not a checkbox, so a
+            // row reads as it does on lmgw's own pages. Its word stays the row's name.
+            let on = Signal::derive(move || value.get() == Value::Bool(true));
             view! {
-                <label class="switch-line">
-                    <input type="checkbox" aria-label=label.clone()
-                        prop:checked=move || value.get() == Value::Bool(true)
-                        on:change=move |ev| send(Some(event_target_checked(&ev).to_string()))/>
-                </label>
+                <button type="button" class="switch" class:on=move || on.get() role="switch"
+                    aria-checked=move || on.get().to_string() aria-label=label.clone()
+                    on:click=move |_| send(Some((!on.get_untracked()).to_string()))></button>
             }
             .into_any()
         }
@@ -227,15 +249,24 @@ fn SettingRow(key: String) -> impl IntoView {
                     let word = event_target_value(&ev);
                     send((!word.is_empty()).then(|| Value::String(word).to_string()))
                 }>
-                    {unset.map(|u| view! {
-                        <option value="" prop:selected=move || value.get().is_null()>{u}</option>
+                    // Only while unset: GTK's popup of a WebKitGTK select lists a hidden option too.
+                    {unset.map(|u| {
+                        let u = tr(&u);
+                        move || value.get().is_null().then(|| view! {
+                            <option value="" prop:selected=true>{u.clone()}</option>
+                        })
                     })}
                     {options.into_iter().map(|o| {
                         let word = o.word.clone();
+                        let name = if key == crate::wire::LANGUAGE_KEY {
+                            model::language_label(&o.word, &o.name)
+                        } else {
+                            tr(&o.name)
+                        };
                         view! {
                             <option value=o.word
                                 prop:selected=move || value.get().as_str() == Some(word.as_str())>
-                                {o.name}
+                                {name}
                             </option>
                         }
                     }).collect_view()}
@@ -258,7 +289,8 @@ fn SettingRow(key: String) -> impl IntoView {
                 }
             };
             view! {
-                <input class="input num" type="text" inputmode="numeric" spellcheck="false"
+                <input class="spin-field" class:invalid=move || invalid.get().is_some()
+                    type="text" inputmode="numeric" spellcheck="false"
                     aria-label=label.clone()
                     prop:value=move || draft.get()
                     on:input=move |ev| draft.set(event_target_value(&ev))
@@ -278,9 +310,9 @@ fn SettingRow(key: String) -> impl IntoView {
                 // Quoted: a text is a text, whatever it looks like (`5`, `true`, `[a]`).
                 send((!text.is_empty()).then(|| Value::String(text).to_string()))
             };
-            let placeholder = unset.unwrap_or_default();
+            let placeholder = unset.map(|u| tr(&u)).unwrap_or_default();
             view! {
-                <input class="input" type="text" spellcheck="false" aria-label=label.clone()
+                <input class="prow-entry" type="text" spellcheck="false" aria-label=label.clone()
                     placeholder=placeholder
                     prop:value=move || draft.get()
                     on:input=move |ev| draft.set(event_target_value(&ev))
@@ -299,7 +331,7 @@ fn SettingRow(key: String) -> impl IntoView {
                 send(model::list_value(&text))
             };
             view! {
-                <textarea class="input ta list" spellcheck="false" aria-label=label.clone()
+                <textarea class="prow-area" spellcheck="false" aria-label=label.clone()
                     rows=move || shown.get().lines().count().clamp(2, 8).to_string()
                     prop:value=move || draft.get()
                     on:input=move |ev| draft.set(event_target_value(&ev))
@@ -310,7 +342,7 @@ fn SettingRow(key: String) -> impl IntoView {
             .into_any()
         }
         Control::ReadOnly => view! {
-            <span class="readonly">{move || model::read_only_text(&value.get())}</span>
+            <span class="prow-value">{move || model::read_only_text(&value.get())}</span>
         }
         .into_any(),
         Control::Hidden => return ().into_any(),
@@ -335,7 +367,7 @@ fn SettingRow(key: String) -> impl IntoView {
                     ctx,
                     request,
                     note,
-                    Some(format!("Now using \u{201c}{text}\u{201d}")),
+                    Some(tf("Now using \u{201c}{}\u{201d}", &[&text])),
                 );
                 follow_up(note, text);
             });
@@ -352,25 +384,43 @@ fn SettingRow(key: String) -> impl IntoView {
         move |_| send(None)
     };
     let unit = meta.unit.clone();
-    let tip = format!("{key} in Kai's config.toml");
+    let tip = tf("{} in Kai's config.toml", &[&key]);
+    let help = tr(&meta.help);
+    // A row of lmgw's boxed kind (kit.css `.prow`): the name with its ⓘ on the left, the control
+    // at the end, then the Reset column, which lines up down the card and is empty where the value
+    // is the default. A control that needs the row's width (a list, the conversation's choice)
+    // stands under the name instead (`.prow.stack`).
+    let stacked = matches!(control, Control::List | Control::SharedName { .. });
+    let unit = unit.map(|u| view! { <span class="spin-unit">{u}</span> });
+    let controls = if stacked {
+        view! { <div class="prow-block">{editor}{unit}</div> }.into_any()
+    } else {
+        view! { <div class="prow-end">{editor}{unit}</div> }.into_any()
+    };
     view! {
-        <div class="setting" title=tip data-key=key.clone()>
-            <Field label=meta.label.clone() hint=meta.help.clone() dirty=dirty error=error>
-                <div class="ctl">
-                    <div class="ctl-main">
-                        {editor}
-                        {unit.map(|u| view! { <span class="unit">{u}</span> })}
-                        <NoteView note=ok/>
-                    </div>
-                    <div class="ctl-reset">
-                        <Show when=move || can_reset.get()>
-                            <button type="button" class="btn sm ghost"
-                                title="Remove your value: the default applies again"
-                                on:click=reset.clone()>"Reset"</button>
-                        </Show>
-                    </div>
-                </div>
-            </Field>
+        <div class="prow setting" class:stack=stacked class:dirty=move || dirty.get()
+            class:invalid=move || error.get().is_some() title=tip data-key=key.clone()>
+            <div class="prow-text">
+                <span class="prow-title">
+                    <span class="prow-label">{label.clone()}</span>
+                    // What it does, when asked: behind the ⓘ beside the name, never a second line.
+                    {(!help.is_empty()).then(|| view! {
+                        <InfoButton><span class="field-hint">{help}</span></InfoButton>
+                    })}
+                </span>
+                <Show when=move || error.get().is_some()>
+                    <span class="prow-err">{move || error.get().unwrap_or_default()}</span>
+                </Show>
+                <NoteView note=ok/>
+            </div>
+            {controls}
+            <div class="prow-reset">
+                <Show when=move || can_reset.get()>
+                    <button type="button" class="btn sm ghost"
+                        title=t("Remove your value: the default applies again")
+                        on:click=reset.clone()>{t("Reset")}</button>
+                </Show>
+            </div>
         </div>
     }
     .into_any()
@@ -388,7 +438,7 @@ fn follow_up(note: NoteSignal, name: String) {
                     && c.model.is_none()
                 {
                     note.set(Some(Note::Ok(
-                        "Waiting for its model in lmgw. Kai shows the steps.".to_owned(),
+                        t("Waiting for its model in lmgw. Kai shows the steps.").to_owned(),
                     )));
                 }
             });
@@ -413,7 +463,7 @@ fn DevicePick(
             let word = event_target_value(&ev);
             send.run((!word.is_empty()).then(|| Value::String(word).to_string()))
         }>
-            <option value="" prop:selected=move || value.get().is_null()>{unset}</option>
+            <option value="" prop:selected=move || value.get().is_null()>{tr(&unset)}</option>
             {move || {
                 let listed = ctx
                     .devices
@@ -423,7 +473,7 @@ fn DevicePick(
                     .clone()
                     .filter(|c| !listed.iter().any(|l| l.name == *c))
                     .map(|c| {
-                        let label = if listed.is_empty() { c.clone() } else { format!("{c} (not present)") };
+                        let label = if listed.is_empty() { c.clone() } else { tf("{} (not present)", &[&c]) };
                         (c, label)
                     });
                 listed
@@ -502,16 +552,17 @@ fn ConversationChoice(
         let typed = typed.trim();
         !typed.is_empty() && stored.get().as_deref() != Some(typed)
     });
-    let shared_line = format!(
-        "This computer and your Kai phones continue the conversation \u{201c}{shared}\u{201d}."
+    let shared_line = tf(
+        "This computer and your Kai phones continue the conversation \u{201c}{}\u{201d}.",
+        &[&shared],
     );
     view! {
-        <div class="conv-choice" role="radiogroup" aria-label="Conversation">
+        <div class="conv-choice" role="radiogroup" aria-label=t("Conversation")>
             <label class="radio-line">
                 <input type="radio" name="kai-conversation"
                     prop:checked=move || !own_on.get() on:change=pick_shared/>
                 <span class="radio-text">
-                    <span class="radio-title">"Shared with your other Kai apps"</span>
+                    <span class="radio-title">{t("Shared with your other Kai apps")}</span>
                     <span class="radio-sub">{shared_line}</span>
                 </span>
             </label>
@@ -519,13 +570,13 @@ fn ConversationChoice(
                 <input type="radio" name="kai-conversation"
                     prop:checked=move || own_on.get() on:change=pick_own/>
                 <span class="radio-text">
-                    <span class="radio-title">"Only on this computer"</span>
-                    <span class="radio-sub">"A conversation of its own, which your other Kai apps do not continue."</span>
+                    <span class="radio-title">{t("Only on this computer")}</span>
+                    <span class="radio-sub">{t("A conversation of its own, which your other Kai apps do not continue.")}</span>
                 </span>
             </label>
             <Show when=move || own_on.get()>
                 <div class="own-name">
-                    <label class="own-label" for="kai-own-conversation">"Conversation name"</label>
+                    <label class="own-label" for="kai-own-conversation">{t("Conversation name")}</label>
                     <div class="own-row">
                         <input id="kai-own-conversation" class="input" type="text" spellcheck="false"
                             prop:value=move || name.get()
@@ -543,12 +594,12 @@ fn ConversationChoice(
                                 let commit = commit.clone();
                                 move |_| commit()
                             }>
-                            "Use this conversation"
+                            {t("Use this conversation")}
                         </button>
                     </div>
                     <p class="own-note">
-                        "A new conversation needs its model picked in lmgw's dashboard the first \
-                         time; Kai then shows you the steps."
+                        {t("A new conversation needs its model picked in lmgw's dashboard the first \
+                            time; Kai then shows you the steps.")}
                     </p>
                 </div>
             </Show>

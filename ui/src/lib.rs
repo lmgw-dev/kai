@@ -6,6 +6,7 @@
 //! are plain Rust and run natively in tests; the DOM side is wasm only.
 
 pub mod conversation;
+pub mod i18n;
 pub mod model;
 pub mod wire;
 

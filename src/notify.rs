@@ -84,8 +84,14 @@ pub async fn notify(
     }
     let hints: HashMap<&str, Value<'_>> =
         HashMap::from([("desktop-entry", Value::from(crate::APP_ID))]);
-    let body = crate::tray::escape(body);
-    let actions: Vec<&str> = actions.iter().flat_map(|(k, l)| [*k, *l]).collect();
+    // In the owner's language (`ui.language`), as far as the catalog knows the words.
+    let summary = crate::i18n::tr_text(summary);
+    let summary = summary.as_str();
+    let body = crate::tray::escape(&crate::i18n::tr_text(body));
+    let actions: Vec<&str> = actions
+        .iter()
+        .flat_map(|(k, l)| [*k, crate::i18n::tr(l)])
+        .collect();
     let args = (
         "Kai",
         replaces.map_or(0u32, |s| s.id),

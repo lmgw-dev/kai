@@ -4,7 +4,8 @@
 # by .github/workflows/release.yml.
 # Source0 is the tarball packaging/build-rpm.sh makes: kai/ (the tracked files of this repository,
 # and ui/dist, the configuration window's page that script built with trunk) next to lmgw/ (the
-# lmgw-client, lmgw-api-types, lmgw-update and lmgw-ui-kit crates, see "lmgw-client" below).
+# crates build-rpm.sh stages from lmgw: lmgw-client, lmgw-api-types, lmgw-update and lmgw-ui-kit, plus
+# lmgw-private, which lmgw-update takes on Windows and cargo resolves for every target; see "lmgw-client" below).
 #
 # Version: the version of Cargo.toml; GitLab CI appends +<pipeline IID> (lmgw's convention, so a
 # private build sorts after the release it follows and before the next one); a GitHub release is
@@ -16,7 +17,7 @@
 # KAI_UPDATE_DEPLOY_TOKEN and KAI_UPDATE_PUBLIC_FEED in rpmbuild's environment (CI sets them:
 # packaging/ci-build.sh the private feed with its token, packaging/gh-build.sh the public feed,
 # marked public so it never gets a token); a build without them has no feed.
-%{!?kai_version: %global kai_version 0.3.0}
+%{!?kai_version: %global kai_version 0.4.0}
 # The lmgw commit the tarball's lmgw crates come from (LMGW_PIN; packaging/build-rpm.sh defines it),
 # and how the description names that source: "commit <sha>" where the build's lmgw checkout holds the
 # pinned commit (the private checkout), else "<lmgw_tag> (tree <sha>)" (a clone of the public

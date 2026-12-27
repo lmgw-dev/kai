@@ -203,7 +203,9 @@ impl Shared {
     /// trusted callers from then on and is still asked about for the others. Offered only where
     /// that setting would have spared this dialog: to a trusted caller (naming a caller trusted is
     /// `policy.trusted_callers`, the settings window's), and not for `routine_enable` switching a
-    /// routine on, which `allow_trusted` does not skip (`Policy::decide_call`).
+    /// routine on, which `allow_trusted` does not skip (`Policy::decide_call`). Never for the tools
+    /// a single tick must not widen (`policy::always_allowable`: K24's confirmed-by-default
+    /// tools, routines, the configuration tools).
     fn always_option(&self, spec: &ToolSpec, args: &Args, caller: &Caller) -> Option<DialogOption> {
         self.core.get()?;
         let trusted = self
@@ -211,11 +213,14 @@ impl Shared {
             .read()
             .expect("never poisoned")
             .trusted_caller(caller);
-        (trusted && super::policy::approval_applies(spec, args)).then(|| {
-            DialogOption::new(format!(
+        let offered = trusted
+            && super::policy::always_allowable(spec)
+            && super::policy::approval_applies(spec, args);
+        offered.then(|| {
+            DialogOption::new(crate::i18n::trf(
                 "Always allow {}: no dialog again for the owner, Kai itself and trusted callers \
                  (Settings \u{2192} Tools changes it back)",
-                self.shown_name(spec.name)
+                &[&self.shown_name(spec.name)],
             ))
         })
     }

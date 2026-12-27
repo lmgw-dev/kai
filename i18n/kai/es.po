@@ -1,0 +1,998 @@
+# Kai's Spanish: the tray, the dialogs, the notifications (src/i18n.rs)
+#
+# Each entry: msgid is the English wording as the code writes it, msgstr this language's.
+# A {} is a place the code fills (a name, a number, another text); keep as many as msgid has.
+# Open it with any gettext editor (Lokalize, Poedit) or a text editor.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+#. The tray's menu.
+msgid "Start listening"
+msgstr "Empezar a escuchar"
+
+msgid "Stop listening"
+msgstr "Dejar de escuchar"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Listening mode"
+msgstr "Modo de escucha"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Push-to-talk"
+msgstr "Pulsar para hablar"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Continue \"{}\""
+msgstr "Continuar «{}»"
+
+msgid "New conversation"
+msgstr "Nueva conversación"
+
+msgid "Open in lmgw"
+msgstr "Abrir en lmgw"
+
+msgid "Personality"
+msgstr "Personalidad"
+
+msgid "Echo mode"
+msgstr "Modo de eco"
+
+msgid "Input device cancels echo"
+msgstr "El dispositivo de entrada cancela el eco"
+
+msgid "Kai cancels echo"
+msgstr "Kai cancela el eco"
+
+msgid "Headphones"
+msgstr "Auriculares"
+
+msgid "Half duplex"
+msgstr "Semidúplex"
+
+msgid "Use half duplex (Kai's speaker is not the default output)"
+msgstr "Usar semidúplex (el altavoz de Kai no es la salida predeterminada)"
+
+msgid "Microphone"
+msgstr "Micrófono"
+
+msgid "Speaker"
+msgstr "Altavoz"
+
+msgid "Overlays"
+msgstr "Superposiciones"
+
+msgid "Ring over fullscreen windows"
+msgstr "Anillo sobre ventanas a pantalla completa"
+
+msgid "Hide {}"
+msgstr "Ocultar {}"
+
+msgid "Hide all"
+msgstr "Ocultar todo"
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "Pair with lmgw…"
+msgstr "Vincular con lmgw…"
+
+msgid "Settings…"
+msgstr "Ajustes…"
+
+msgid "Start with Plasma"
+msgstr "Iniciar con Plasma"
+
+msgid "Check for Updates…"
+msgstr "Buscar actualizaciones…"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Routines"
+msgstr "Rutinas"
+
+msgid "Run {}"
+msgstr "Ejecutar {}"
+
+msgid "Stop {}"
+msgstr "Detener {}"
+
+msgid "Forget the switch of {} ({})"
+msgstr "Olvidar el interruptor de {} ({})"
+
+msgid "its folder is gone"
+msgstr "su carpeta ya no existe"
+
+msgid "Jobs ({} running)"
+msgstr "Tareas ({} en curso)"
+
+msgid "Speak the result"
+msgstr "Anunciar el resultado"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. A hosted tool's confirmation.
+msgid "Kai: confirm a tool call"
+msgstr "Kai: confirmar una llamada de herramienta"
+
+msgid "Let {} run {}?"
+msgstr "¿Permitir que {} ejecute {}?"
+
+msgid "Deny"
+msgstr "Denegar"
+
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "No arguments."
+msgstr "Sin argumentos."
+
+msgid "It cannot simply be undone (the tool is marked destructive)."
+msgstr "No se puede deshacer fácilmente (la herramienta está marcada como destructiva)."
+
+msgid "{} s left (lmgw stops waiting then)"
+msgstr "quedan {} s (después lmgw deja de esperar)"
+
+msgid "Always allow {}: no dialog again for the owner, Kai itself and trusted callers (Settings → Tools changes it back)"
+msgstr "Permitir siempre {}: no más diálogos para el propietario, el propio Kai y los llamadores de confianza (Ajustes → Herramientas lo revierte)"
+
+#. Who calls, in the confirmation's heading.
+msgid "the owner"
+msgstr "el propietario"
+
+msgid "lmgw (on the owner's behalf)"
+msgstr "lmgw (en nombre del propietario)"
+
+msgid "Kai itself"
+msgstr "el propio Kai"
+
+msgid "the command line (kai tool)"
+msgstr "la línea de comandos (kai tool)"
+
+#. The configuration window's title (its page has its own catalog).
+msgid "Kai Settings"
+msgstr "Ajustes de Kai"
+
+#. The pairing dialogs.
+msgid "Kai: confirm the pairing"
+msgstr "Kai: confirmar la vinculación"
+
+msgid "Pair Kai with this lmgw?"
+msgstr "¿Vincular Kai con este lmgw?"
+
+msgid "Pair with this gateway"
+msgstr "Vincular con esta pasarela"
+
+#. Notifications, the update's and the tray's tooltip: whole texts, or wordings with places
+#. that `tr_text` fills (module doc).
+msgid "Kai: lmgw is not running"
+msgstr "Kai: lmgw no está en marcha"
+
+msgid "the feed is not connected"
+msgstr "el flujo no está conectado"
+
+msgid "lmgw is not running ({})"
+msgstr "lmgw no está en marcha ({})"
+
+msgid "Kai: voice in use elsewhere"
+msgstr "Kai: la voz se usa en otro lugar"
+
+msgid "voice in use on {}; Kai stays off until you press the talk key"
+msgstr "voz en uso en {}; Kai sigue apagado hasta que pulses la tecla de hablar"
+
+msgid "{}; Kai stays off until you press the talk key"
+msgstr "{}; Kai sigue apagado hasta que pulses la tecla de hablar"
+
+msgid "Kai: voice stopped"
+msgstr "Kai: voz detenida"
+
+msgid "voice stopped: the link to lmgw is dead ({}); press the talk key to start again"
+msgstr "voz detenida: la conexión con lmgw se ha perdido ({}); pulsa la tecla de hablar para empezar de nuevo"
+
+msgid "voice stopped: the link to lmgw is dead ({})"
+msgstr "voz detenida: la conexión con lmgw se ha perdido ({})"
+
+msgid "Kai: the voice session did not start"
+msgstr "Kai: la sesión de voz no se inició"
+
+msgid "lmgw did not start the voice session within {} s (voice.connect_timeout_s); {} s of audio were not sent"
+msgstr "lmgw no inició la sesión de voz en {} s (voice.connect_timeout_s); no se enviaron {} s de audio"
+
+msgid "the last voice session did not start within {} s (voice.connect_timeout_s)"
+msgstr "la última sesión de voz no se inició en {} s (voice.connect_timeout_s)"
+
+msgid "Kai: the talk key was stuck"
+msgstr "Kai: la tecla de hablar se quedó pulsada"
+
+msgid "{} (shortcuts.max_hold_s)"
+msgstr "{} (shortcuts.max_hold_s)"
+
+msgid "talk key released by the guard after {} s; nothing was sent"
+msgstr "la protección soltó la tecla de hablar tras {} s; no se envió nada"
+
+msgid "talk key released by the guard after {} s"
+msgstr "la protección soltó la tecla de hablar tras {} s"
+
+msgid "Kai: voice audio dropped"
+msgstr "Kai: audio de voz descartado"
+
+msgid "Kai: voice could not start"
+msgstr "Kai: la voz no pudo iniciarse"
+
+msgid "voice could not start: {}"
+msgstr "la voz no pudo iniciarse: {}"
+
+msgid "voice could not start ({})"
+msgstr "la voz no pudo iniciarse ({})"
+
+msgid "Kai: conversation mode ended"
+msgstr "Kai: modo conversación terminado"
+
+msgid "conversation mode ended: {}"
+msgstr "modo conversación terminado: {}"
+
+msgid "conversation mode ended with the session"
+msgstr "el modo conversación terminó con la sesión"
+
+msgid "{}; conversation mode ended with the session"
+msgstr "{}; el modo conversación terminó con la sesión"
+
+msgid "{}; Kai keeps listening (automatic mode)"
+msgstr "{}; Kai sigue escuchando (modo automático)"
+
+msgid "{}; Kai listens to the talk key (push-to-talk mode)"
+msgstr "{}; Kai atiende a la tecla de hablar (modo pulsar para hablar)"
+
+msgid "{}; Kai listens to the talk key and closes the session after the grace"
+msgstr "{}; Kai atiende a la tecla de hablar y cierra la sesión tras el margen"
+
+msgid "no speech for {} s (voice.conversation_timeout_s)"
+msgstr "sin voz durante {} s (voice.conversation_timeout_s)"
+
+msgid "the conversation moved to another thread"
+msgstr "la conversación pasó a otro hilo"
+
+msgid "Kai: voice taken over"
+msgstr "Kai: voz tomada por otro cliente"
+
+msgid "{}; press the talk key to take it back"
+msgstr "{}; pulsa la tecla de hablar para recuperarla"
+
+msgid "voice mode moved to another client"
+msgstr "el modo de voz pasó a otro cliente"
+
+msgid "Kai: lmgw is stopping"
+msgstr "Kai: lmgw se está deteniendo"
+
+msgid "voice stopped: {}; press the talk key to start again once it is back"
+msgstr "voz detenida: {}; pulsa la tecla de hablar para empezar de nuevo cuando lmgw vuelva"
+
+msgid "voice stopped: {}"
+msgstr "voz detenida: {}"
+
+msgid "voice stopped: lmgw went away ({}); press the talk key to start again"
+msgstr "voz detenida: lmgw se ha ido ({}); pulsa la tecla de hablar para empezar de nuevo"
+
+msgid "voice stopped: lmgw went away ({})"
+msgstr "voz detenida: lmgw se ha ido ({})"
+
+msgid "lmgw ended the voice session again ({}); press the talk key to start again"
+msgstr "lmgw volvió a terminar la sesión de voz ({}); pulsa la tecla de hablar para empezar de nuevo"
+
+msgid "Kai: voice error"
+msgstr "Kai: error de voz"
+
+msgid "voice error: {}"
+msgstr "error de voz: {}"
+
+msgid "Kai: GPU hold"
+msgstr "Kai: GPU en pausa"
+
+msgid "local voice is paused: {}"
+msgstr "la voz local está en pausa: {}"
+
+msgid "the {} model '{}' has no fallback, so local voice is paused ({})"
+msgstr "el modelo {} «{}» no tiene sustituto, así que la voz local está en pausa ({})"
+
+msgid "the {} model '{}' failed: {}"
+msgstr "el modelo {} «{}» ha fallado: {}"
+
+msgid "Kai: a fallback answered"
+msgstr "Kai: respondió un modelo sustituto"
+
+msgid "the {} alias '{}' was answered by '{}' (its configured fallback)"
+msgstr "al alias {} «{}» respondió «{}» (su sustituto configurado)"
+
+msgid "Kai: a job ended"
+msgstr "Kai: una tarea ha terminado"
+
+msgid "Kai: no new conversation"
+msgstr "Kai: no hay conversación nueva"
+
+msgid "no new conversation: {}"
+msgstr "no hay conversación nueva: {}"
+
+msgid "Kai could not ask lmgw for its conversation's thread: {}"
+msgstr "Kai no pudo pedir a lmgw el hilo de su conversación: {}"
+
+msgid "after the feed's resync Kai could not ask for its thread: {}"
+msgstr "tras la resincronización del flujo, Kai no pudo pedir su hilo: {}"
+
+msgid "Kai: this device is disabled"
+msgstr "Kai: este dispositivo está desactivado"
+
+msgid "this device was disabled on lmgw: enable it on Usage → Keys, or pair again"
+msgstr "este dispositivo se desactivó en lmgw: actívalo en Usage → Keys o vuelve a vincularlo"
+
+msgid "this device's key expired on lmgw: move its expiry on Usage → Keys, or pair again"
+msgstr "la clave de este dispositivo caducó en lmgw: amplía su caducidad en Usage → Keys o vuelve a vincularlo"
+
+msgid "{}; then the tray's \"Try again\""
+msgstr "{}; después «Reintentar» en la bandeja del sistema"
+
+msgid "{} (lmgw: {}); then the tray's \"Try again\""
+msgstr "{} (lmgw: {}); después «Reintentar» en la bandeja del sistema"
+
+msgid "Kai: this device's key expired"
+msgstr "Kai: la clave de este dispositivo ha caducado"
+
+msgid "Kai is not paired"
+msgstr "Kai no está vinculado"
+
+msgid "pair with lmgw first: the tray's \"Pair with lmgw…\""
+msgstr "vincula primero con lmgw: «Vincular con lmgw…» en la bandeja del sistema"
+
+msgid "Kai: cannot save voice.mode"
+msgstr "Kai: no se puede guardar voice.mode"
+
+msgid "Kai could not pair"
+msgstr "Kai no pudo vincularse"
+
+msgid "a pairing is already waiting for confirmation"
+msgstr "ya hay una vinculación esperando confirmación"
+
+msgid "{} (for {}): answer that first; this link was not kept"
+msgstr "{} (para {}): responde primero a esa; este enlace no se ha guardado"
+
+msgid "Kai: a pairing link waits"
+msgstr "Kai: un enlace de vinculación espera"
+
+msgid "{}: unlock it, and Kai then asks you to confirm the pairing link for {}"
+msgstr "{}: desbloquéalo y Kai te pedirá que confirmes el enlace de vinculación para {}"
+
+msgid "KWallet is locked"
+msgstr "KWallet está bloqueado"
+
+msgid "Kai is paired with lmgw"
+msgstr "Kai está vinculado con lmgw"
+
+msgid "device '{}' at {}"
+msgstr "dispositivo «{}» en {}"
+
+msgid "Kai: the old device key stays"
+msgstr "Kai: la clave antigua del dispositivo se mantiene"
+
+msgid "Kai could not delete the device key it kept for {} ({}); delete Kai's item for {} in KWallet"
+msgstr "Kai no pudo borrar la clave de dispositivo que guardaba para {} ({}); borra la entrada de Kai para {} en KWallet"
+
+msgid "the wallet is locked"
+msgstr "KWallet está bloqueado"
+
+msgid "Kai: pair again"
+msgstr "Kai: volver a vincular"
+
+msgid "this device's key was revoked ({}); pair again"
+msgstr "la clave de este dispositivo fue revocada ({}); vuelve a vincularlo"
+
+msgid "Kai: lmgw ended the connection"
+msgstr "Kai: lmgw cerró la conexión"
+
+msgid "lmgw: {}; Kai asks lmgw whether this device's key still opens"
+msgstr "lmgw: {}; Kai pregunta a lmgw si la clave de este dispositivo sigue siendo válida"
+
+msgid "Kai: cannot open lmgw"
+msgstr "Kai: no se puede abrir lmgw"
+
+msgid "xdg-open {} did not start: {}"
+msgstr "xdg-open {} no se inició: {}"
+
+msgid "Kai: audio"
+msgstr "Kai: audio"
+
+msgid "audio: {}"
+msgstr "audio: {}"
+
+msgid "Kai: \"always allow\" was not saved"
+msgstr "Kai: «Permitir siempre» no se guardó"
+
+msgid "{} is still asked about: {}"
+msgstr "{} sigue pidiendo confirmación: {}"
+
+msgid "Kai: its tools are not in the conversation yet"
+msgstr "Kai: sus herramientas aún no están en la conversación"
+
+msgid "the folder '{}' does not give its threads Kai's tools: add '{}' to its tools in its settings (Open in lmgw opens them)"
+msgstr "la carpeta «{}» no da a sus hilos las herramientas de Kai: añade «{}» a sus herramientas en sus ajustes (Abrir en lmgw los abre)"
+
+msgid "Kai: the personality did not change"
+msgstr "Kai: la personalidad no cambió"
+
+msgid "Kai: set up the folder '{}' in lmgw"
+msgstr "Kai: configura la carpeta «{}» en lmgw"
+
+msgid "mark the folder '{}' as an ongoing conversation in lmgw: in Chat, the folder's menu → Folder settings: tick Ongoing conversation (a new thread after {} idle minutes)"
+msgstr "marca la carpeta «{}» como conversación continua en lmgw: en Chat, menú de la carpeta → Folder settings: marca Ongoing conversation (un hilo nuevo tras {} minutos de inactividad)"
+
+msgid "set the folder '{}''s model and mark it as an ongoing conversation in lmgw: in Chat, the folder's menu → Folder settings: pick its Model, tick Ongoing conversation (a new thread after {} idle minutes)"
+msgstr "elige el modelo de la carpeta «{}» y márcala como conversación continua en lmgw: en Chat, menú de la carpeta → Folder settings: elige su Model, marca Ongoing conversation (un hilo nuevo tras {} minutos de inactividad)"
+
+msgid "{}, and under Retention set Delete after (days archived) to {} or more, so its history stays a year"
+msgstr "{}, y en Retention pon Delete after (days archived) en {} o más, para que su historial dure un año"
+
+msgid "{}. The tray's Open in lmgw opens that form."
+msgstr "{}. «Abrir en lmgw» en la bandeja del sistema abre ese formulario."
+
+msgid "Kai could not look up its folder '{}' in lmgw ({}); it tries again when the feed reconnects"
+msgstr "Kai no pudo buscar su carpeta «{}» en lmgw ({}); lo intentará de nuevo cuando el flujo se reconecte"
+
+msgid "looking up the folder '{}' in lmgw"
+msgstr "buscando la carpeta «{}» en lmgw"
+
+msgid "the folder '{}' keeps {}: for a year of history set its {}"
+msgstr "la carpeta «{}» conserva {}: para un año de historial, configura {}"
+
+msgid "Folder settings → Retention → Delete after (days archived) to 365 or more in lmgw"
+msgstr "en lmgw, Folder settings → Retention → Delete after (days archived) en 365 o más"
+
+msgid "its past threads by lmgw's global retention"
+msgstr "sus hilos antiguos según la retención global de lmgw"
+
+msgid "a past thread {} days after its last message"
+msgstr "un hilo antiguo {} días después de su último mensaje"
+
+msgid "a past thread {} days after it is archived (by lmgw's global archive setting)"
+msgstr "un hilo antiguo {} días después de archivarse (según el ajuste global de archivo de lmgw)"
+
+msgid "voice waits for its folder: {}"
+msgstr "la voz espera a su carpeta: {}"
+
+msgid "Kai cannot check for updates"
+msgstr "Kai no puede buscar actualizaciones"
+
+msgid "Kai couldn't check for updates"
+msgstr "Kai no pudo buscar actualizaciones"
+
+msgid "Kai is up to date"
+msgstr "Kai está actualizado"
+
+msgid "Kai {} is the latest version."
+msgstr "Kai {} es la última versión."
+
+msgid "Kai is installing an update"
+msgstr "Kai está instalando una actualización"
+
+msgid "Kai {} is being installed."
+msgstr "Se está instalando Kai {}."
+
+msgid "Kai update available"
+msgstr "Actualización de Kai disponible"
+
+msgid ""
+"Kai {} is available (you have {}).{}\n"
+"\n"
+"Install downloads it and asks for your password to install the package."
+msgstr ""
+"Kai {} está disponible (tienes {}).{}\n"
+"\n"
+"«Instalar» la descarga y pide tu contraseña para instalar el paquete."
+
+msgid ""
+"Kai {} is available (you have {}).{}\n"
+"\n"
+"This host is not RPM-based, so Kai can't install it for you: self-install is RPM-only. Update it the way you installed it, e.g. rebuild from source (git pull, then cargo build --release)."
+msgstr ""
+"Kai {} está disponible (tienes {}).{}\n"
+"\n"
+"Este sistema no usa RPM, así que Kai no puede instalarla por ti: la autoinstalación solo existe para RPM. Actualiza Kai como lo instalaste, por ejemplo compilándolo de nuevo desde el código (git pull y luego cargo build --release)."
+
+msgid "Updated to Kai {}"
+msgstr "Kai actualizado a {}"
+
+msgid "Restart Kai to use the new version."
+msgstr "Reinicia Kai para usar la nueva versión."
+
+msgid "Installing Kai {}"
+msgstr "Instalando Kai {}"
+
+msgid "Kai downloads the update, then asks for your password to install the package."
+msgstr "Kai descarga la actualización y luego pide tu contraseña para instalar el paquete."
+
+msgid "Kai's update failed"
+msgstr "La actualización de Kai falló"
+
+msgid "{} failed: {}"
+msgstr "{} falló: {}"
+
+msgid "Download"
+msgstr "Descarga"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Later"
+msgstr "Más tarde"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "screen locked: Kai is not active"
+msgstr "pantalla bloqueada: Kai no está activo"
+
+msgid "muted: Kai hears silence"
+msgstr "silenciado: Kai oye silencio"
+
+msgid "muted (voice off)"
+msgstr "silenciado (voz apagada)"
+
+msgid "listening"
+msgstr "escuchando"
+
+msgid "thinking"
+msgstr "pensando"
+
+msgid "speaking"
+msgstr "hablando"
+
+msgid "listening on: hold the talk key to talk"
+msgstr "escucha activada: mantén pulsada la tecla de hablar para hablar"
+
+msgid "listening on"
+msgstr "escucha activada"
+
+msgid "connecting the voice"
+msgstr "conectando la voz"
+
+msgid "idle (voice off)"
+msgstr "inactivo (voz apagada)"
+
+msgid "Kai checks again every {} s (wallet.retry_s)"
+msgstr "Kai lo vuelve a intentar cada {} s (wallet.retry_s)"
+
+msgid "reading the pairing from the wallet"
+msgstr "leyendo la vinculación de KWallet"
+
+msgid "not paired"
+msgstr "no vinculado"
+
+msgid "pair with lmgw from this menu, or click a pairing link"
+msgstr "vincula con lmgw desde este menú o haz clic en un enlace de vinculación"
+
+msgid "wallet locked: unlock KWallet"
+msgstr "KWallet bloqueado: desbloquea KWallet"
+
+msgid "the wallet is not available"
+msgstr "KWallet no está disponible"
+
+msgid "paired with lmgw at {}"
+msgstr "vinculado con lmgw en {}"
+
+msgid "not connected"
+msgstr "no conectado"
+
+msgid "device '{}' on {}"
+msgstr "dispositivo «{}» en {}"
+
+msgid "GPU hold: local models are paused"
+msgstr "GPU en pausa: los modelos locales están en pausa"
+
+msgid "lmgw: {}"
+msgstr "lmgw: {}"
+
+msgid "Kai keeps its key: once the device is enabled, Try again connects"
+msgstr "Kai conserva su clave: cuando el dispositivo esté activado, Reintentar lo conecta"
+
+msgid "Kai keeps its key: once its expiry is moved, Try again connects"
+msgstr "Kai conserva su clave: cuando se amplíe la caducidad, Reintentar lo conecta"
+
+msgid "a pairing link for {} waits for the wallet: unlock KWallet, then Kai asks you to confirm it"
+msgstr "un enlace de vinculación para {} espera a KWallet: desbloquea KWallet y Kai te pedirá que lo confirmes"
+
+msgid "a pairing link for {} waits for your answer in Kai's dialog"
+msgstr "un enlace de vinculación para {} espera tu respuesta en el diálogo de Kai"
+
+msgid "pairing failed: {}"
+msgstr "la vinculación falló: {}"
+
+msgid "Start with Plasma: {}"
+msgstr "Iniciar con Plasma: {}"
+
+msgid "overlay: {}"
+msgstr "superposición: {}"
+
+msgid "ring: {}"
+msgstr "anillo: {}"
+
+msgid "shortcuts: {}"
+msgstr "atajos: {}"
+
+msgid "1 job running (the menu's Jobs)"
+msgstr "1 tarea en curso (menú Tareas)"
+
+msgid "{} jobs running (the menu's Jobs)"
+msgstr "{} tareas en curso (menú Tareas)"
+
+#. The approval card: its model's texts and its own words (`approvals::overlay`).
+msgid "Approve {}?"
+msgstr "¿Aprobar {}?"
+
+msgid "asked by {} in {}"
+msgstr "solicitado por {} en {}"
+
+msgid "Kai's voice session"
+msgstr "la sesión de voz de Kai"
+
+msgid "a turn"
+msgstr "un turno de conversación"
+
+msgid "the owner (the dashboard)"
+msgstr "el propietario (el panel)"
+
+msgid "device {}"
+msgstr "el dispositivo {}"
+
+msgid "a principal lmgw names {}"
+msgstr "un llamador al que lmgw llama {}"
+
+msgid "thread {}"
+msgstr "el hilo {}"
+
+msgid "call {} of {} this reply waits on"
+msgstr "llamada {} de {} que espera esta respuesta"
+
+msgid "Listening: say yes or no, then let go of the talk key."
+msgstr "Escuchando: di sí o no y suelta la tecla de hablar."
+
+msgid "Hearing the answer…"
+msgstr "Escuchando la respuesta…"
+
+msgid "Enter approves, Esc declines; or hold the talk key and say yes or no."
+msgstr "Intro aprueba, Esc rechaza; o mantén pulsada la tecla de hablar y di sí o no."
+
+msgid "Enter approves, Esc declines."
+msgstr "Intro aprueba, Esc rechaza."
+
+msgid "A key reached the card before it armed, so Enter alone does not approve this call: Ctrl+Enter, a click or your voice does."
+msgstr "Una tecla llegó a la tarjeta antes de que estuviera lista, así que Intro solo no aprueba esta llamada: lo hacen Ctrl+Intro, un clic o tu voz."
+
+msgid "A key reached the card before it armed, so Enter alone does not approve this call: Ctrl+Enter or a click does."
+msgstr "Una tecla llegó a la tarjeta antes de que estuviera lista, así que Intro solo no aprueba esta llamada: lo hacen Ctrl+Intro o un clic."
+
+msgid "lmgw refused Kai's approval: {}. Decline here, or approve in lmgw."
+msgstr "lmgw rechazó la aprobación de Kai: {}. Rechaza aquí o aprueba en lmgw."
+
+msgid "{}Kai could not read the thread's waiting calls: {}. Answer again, or in lmgw."
+msgstr "{}Kai no pudo leer las llamadas pendientes del hilo: {}. Responde de nuevo o en lmgw."
+
+msgid "lmgw did not take the answer: {}, and "
+msgstr "lmgw no aceptó la respuesta: {}, y "
+
+msgid "lmgw did not take the answer: {}. Answer again."
+msgstr "lmgw no aceptó la respuesta: {}. Responde de nuevo."
+
+msgid "Kai heard no speech ({} ms at or above {} dBFS, approvals.speech_ms is {}): say yes or no, or click."
+msgstr "Kai no oyó voz ({} ms a {} dBFS o más, approvals.speech_ms es {}): di sí o no, o haz clic."
+
+msgid "Kai could not hear the answer: {}. Say it again, or click."
+msgstr "Kai no pudo oír la respuesta: {}. Repítela o haz clic."
+
+msgid "Kai heard nothing: say yes or no, or click."
+msgstr "Kai no oyó nada: di sí o no, o haz clic."
+
+msgid "Heard “{}”: say yes or no, or click."
+msgstr "Oído «{}»: di sí o no, o haz clic."
+
+msgid "Decline"
+msgstr "Rechazar"
+
+msgid "Approve"
+msgstr "Aprobar"
+
+msgid "Arguments"
+msgstr "Argumentos"
+
+msgid "More arguments below: scroll to the end before Enter approves (Ctrl+Enter approves as it is)."
+msgstr "Hay más argumentos abajo: desplázate hasta el final antes de que Intro apruebe (Ctrl+Intro aprueba tal cual)."
+
+msgid "Not armed yet: keys and clicks now do not answer."
+msgstr "Aún no está lista: las teclas y los clics todavía no responden."
+
+#. The paste dialog "Pair with lmgw…" and a link's facts and faults (both pairing dialogs).
+msgid "Pair with lmgw"
+msgstr "Vincular con lmgw"
+
+msgid "Pair"
+msgstr "Vincular"
+
+msgid "Kai is quitting"
+msgstr "Kai se está cerrando"
+
+msgid "Kai's pairing changed while this dialog was open: check what the link replaces now, then press Pair again (nothing was stored)"
+msgstr "La vinculación de Kai cambió mientras este diálogo estaba abierto: comprueba qué reemplaza ahora el enlace y vuelve a pulsar Vincular (no se guardó nada)"
+
+msgid "KWallet is locked: unlock it, then press Pair again (nothing was stored)"
+msgstr "KWallet está bloqueado: desbloquéalo y vuelve a pulsar Vincular (no se guardó nada)"
+
+msgid "Device name: {}"
+msgstr "Nombre del dispositivo: {}"
+
+msgid "This replaces the device key Kai keeps for {}."
+msgstr "Esto reemplaza la clave de dispositivo que Kai guarda para {}."
+
+msgid "This replaces Kai's pairing with {}: Kai stops using that gateway, its voice session there ends, and Kai deletes the device key it keeps for it."
+msgstr "Esto reemplaza la vinculación de Kai con {}: Kai deja de usar esa pasarela, su sesión de voz allí termina y Kai borra la clave de dispositivo que guarda para ella."
+
+msgid "This gateway is reached over plain http on another computer: the device key and your voice travel unencrypted over the network."
+msgstr "A esta pasarela se llega por http sin cifrar en otro ordenador: la clave del dispositivo y tu voz viajan sin cifrar por la red."
+
+msgid "not a pairing link: it must start with `lmgw-pair:?`"
+msgstr "no es un enlace de vinculación: debe empezar por `lmgw-pair:?`"
+
+msgid "the link has no `v` parameter; this Kai reads v=1 links"
+msgstr "al enlace le falta el parámetro `v`; este Kai lee enlaces v=1"
+
+msgid "unsupported link version v={}; this Kai reads v=1 links"
+msgstr "versión de enlace no admitida v={}; este Kai lee enlaces v=1"
+
+msgid "the link has no `{}` parameter"
+msgstr "al enlace le falta el parámetro `{}`"
+
+msgid "the link's `{}` parameter is empty"
+msgstr "el parámetro `{}` del enlace está vacío"
+
+msgid "the link carries `{}` twice"
+msgstr "el enlace contiene `{}` dos veces"
+
+msgid "the link carries {}, which a v=1 link does not have"
+msgstr "el enlace contiene {}, que un enlace v=1 no tiene"
+
+msgid "the link's url is not usable: {}"
+msgstr "la url del enlace no se puede usar: {}"
+
+msgid "the link's key is not a device key: expected `lmgw-device-` and 64 hex digits, got {} characters"
+msgstr "la clave del enlace no es una clave de dispositivo: se esperaba `lmgw-device-` y 64 dígitos hexadecimales, se recibieron {} caracteres"
+
+msgid "the link's fp is not a fingerprint: expected `sha256:` and 64 hex digits"
+msgstr "el fp del enlace no es una huella: se esperaba `sha256:` y 64 dígitos hexadecimales"
+
+msgid "the link carries a certificate fingerprint (fp), but its url is http://, which has no certificate to check it against; refusing the link"
+msgstr "el enlace contiene una huella de certificado (fp), pero su url es http://, sin certificado con el que comprobarla; se rechaza el enlace"
+
+msgid "the link carries a certificate fingerprint (fp), and this build cannot check one yet (lmgw serves no TLS today); refusing the link rather than trusting it unchecked"
+msgstr "el enlace contiene una huella de certificado (fp) y esta versión aún no puede comprobarla (lmgw no ofrece TLS hoy); se rechaza el enlace en lugar de confiar en él sin comprobar"
+
+#. The tooltip's line on Kai's tools (`host::tools_line`).
+msgid "tools: linking to lmgw"
+msgstr "herramientas: conectando con lmgw"
+
+msgid "1 tool"
+msgstr "1 herramienta"
+
+msgid "{} tools"
+msgstr "{} herramientas"
+
+msgid "tools: linked as {} ({})"
+msgstr "herramientas: conectadas como {} ({})"
+
+msgid "tools: linked ({})"
+msgstr "herramientas: conectadas ({})"
+
+msgid "lmgw does not let this device host tools"
+msgstr "lmgw no permite que este dispositivo ofrezca herramientas"
+
+msgid "tools: not granted ({}; Kai tries again every {} s and when the feed reconnects)"
+msgstr "herramientas: no autorizadas ({}; Kai lo vuelve a intentar cada {} s y cuando el flujo se reconecta)"
+
+msgid "tools: offline ({})"
+msgstr "herramientas: sin conexión ({})"
+
+msgid "tools: another connection of this device took them over ({}); Kai links again when its feed reconnects"
+msgstr "herramientas: otra conexión de este dispositivo las tomó ({}); Kai se vuelve a conectar cuando su flujo se reconecta"
+
+#. The tooltip's lines on the shortcuts and the desktop's providers.
+msgid "no key set for {} (System Settings → Shortcuts → Kai)"
+msgstr "ninguna tecla asignada a {} (Preferencias del sistema → Atajos de teclado → Kai)"
+
+msgid "desktop: {}"
+msgstr "escritorio: {}"
+
+msgid "Kai: the wallet is locked"
+msgstr "Kai: el monedero está bloqueado"
+
+msgid "Kai: the wallet is not available"
+msgstr "Kai: el monedero no está disponible"
+
+msgid "Kai: the pairing is not stored yet"
+msgstr "Kai: la vinculación aún no está guardada"
+
+msgid "Kai: the old key stays"
+msgstr "Kai: la clave antigua sigue ahí"
+
+msgid "Kai: cannot keep lmgw's new facts"
+msgstr "Kai: no puede guardar los datos nuevos de lmgw"
+
+msgid "Kai: Open in lmgw"
+msgstr "Kai: Abrir en lmgw"
+
+msgid "Kai: lmgw's dashboard is not reachable from here"
+msgstr "Kai: el panel de lmgw no es accesible desde aquí"
+
+msgid "Kai: Open in lmgw waits for lmgw"
+msgstr "Kai: «Abrir en lmgw» espera a lmgw"
+
+msgid "Kai: the pairing is lost"
+msgstr "Kai: la vinculación se ha perdido"
+
+msgid "Kai: its pairing was replaced"
+msgstr "Kai: su vinculación fue sustituida"
+
+msgid "Kai: its device key was revoked"
+msgstr "Kai: su clave de dispositivo fue revocada"
+
+msgid "{} (the tray's \"Pair with lmgw…\")"
+msgstr "{} («Vincular con lmgw…» en la bandeja del sistema)"
+
+msgid "this device's key was revoked ({}); pair again (the tray's \"Pair with lmgw…\")"
+msgstr "la clave de este dispositivo fue revocada ({}); vuelve a vincularlo («Vincular con lmgw…» en la bandeja del sistema)"
+
+msgid "unlock KWallet: Kai reads its pairing then"
+msgstr "desbloquea KWallet: Kai leerá entonces su vinculación"
+
+msgid "{}; Kai reads its pairing once it is"
+msgstr "{}; Kai leerá su vinculación en cuanto lo esté"
+
+msgid "Kai is paired with lmgw at {} and connects, but could not store the pairing yet ({}). Kai tries again every {} s; quitting Kai before then loses the pairing"
+msgstr "Kai está vinculado con lmgw en {} y se conecta, pero aún no pudo guardar la vinculación ({}). Kai lo reintenta cada {} s; si cierras Kai antes, se pierde la vinculación"
+
+msgid "Kai could not delete the key it kept for lmgw at {} ({}); delete Kai's item for {} in KWallet"
+msgstr "Kai no pudo borrar la clave que guardaba para lmgw en {} ({}); borra el elemento de Kai para {} en KWallet"
+
+msgid "Kai could not delete the device key it kept for {} before TLS ({}); delete Kai's item for {} in KWallet"
+msgstr "Kai no pudo borrar la clave de dispositivo que guardaba para {} antes de TLS ({}); borra el elemento de Kai para {} en KWallet"
+
+msgid "lmgw sent new addresses or certificate dates for this device, which Kai uses now but could not write ({}); the next start uses the old ones until lmgw sends them again"
+msgstr "lmgw envió direcciones o fechas de certificado nuevas para este dispositivo, que Kai usa ahora pero no pudo escribir ({}); el próximo inicio usa las antiguas hasta que lmgw las vuelva a enviar"
+
+msgid "lmgw's dashboard address {} does not read as a web address ({}): Kai opens nothing"
+msgstr "la dirección del panel de lmgw {} no es una dirección web válida ({}): Kai no abre nada"
+
+msgid "lmgw's dashboard is only reachable on lmgw's own machine: open it there"
+msgstr "el panel de lmgw solo es accesible en la máquina de lmgw: ábrelo allí"
+
+msgid "Kai has not connected to lmgw yet: lmgw says where its dashboard is when Kai connects"
+msgstr "Kai aún no se ha conectado a lmgw: lmgw indica dónde está su panel cuando Kai se conecta"
+
+msgid "Kai quit before it could store its pairing with lmgw at {} ({}): pair it again with a new link from lmgw's Devices card"
+msgstr "Kai se cerró antes de poder guardar su vinculación con lmgw en {} ({}): vuelve a vincularlo con un enlace nuevo de la tarjeta Dispositivos de lmgw"
+
+msgid "this device's certificate lapsed on {}; pair it again"
+msgstr "el certificado de este dispositivo caducó el {}; vuelve a vincularlo"
+
+msgid "this device's certificate lapses on {}; pair it again before then"
+msgstr "el certificado de este dispositivo caduca el {}; vuelve a vincularlo antes"
+
+msgid "this device's certificate lapsed on {} by Kai's date"
+msgstr "el certificado de este dispositivo caducó el {} según la fecha de Kai"
+
+msgid "the pairing with lmgw at {} is stored now and survives a restart"
+msgstr "la vinculación con lmgw en {} ya está guardada y sobrevive a un reinicio"
+
+msgid "paired with lmgw at {}; {}"
+msgstr "vinculado con lmgw en {}; {}"
+
+msgid "confirm the code {} on lmgw's Devices card; Kai connects then"
+msgstr "confirma el código {} en la tarjeta Dispositivos de lmgw; Kai se conectará entonces"
+
+msgid "confirm the code {} on lmgw's Devices card"
+msgstr "confirma el código {} en la tarjeta Dispositivos de lmgw"
+
+msgid "Confirm {} on lmgw's Devices card"
+msgstr "Confirma {} en la tarjeta Dispositivos de lmgw"
+
+msgid "waiting for you to confirm {} on lmgw's Devices card"
+msgstr "esperando a que confirmes {} en la tarjeta Dispositivos de lmgw"
+
+msgid "waiting for your confirmation on lmgw"
+msgstr "esperando tu confirmación en lmgw"
+
+msgid "waiting for you to confirm this device on lmgw's Devices card; Kai links its tools once you did (or tries again in {} s)"
+msgstr "esperando a que confirmes este dispositivo en la tarjeta Dispositivos de lmgw; Kai enlaza sus herramientas cuando lo hagas (o lo reintenta en {} s)"
+
+msgid "Kai waits for your confirmation"
+msgstr "Kai espera tu confirmación"
+
+msgid "Kai stored its pairing"
+msgstr "Kai guardó su vinculación"
+
+msgid "Kai is pairing already: wait for it to finish, then try again"
+msgstr "Kai ya se está vinculando: espera a que termine y vuelve a intentarlo"
+
+msgid "KWallet is locked: unlock it, then press Pair again (nothing was sent to lmgw)"
+msgstr "KWallet está bloqueado: desbloquéalo y vuelve a pulsar Vincular (no se envió nada a lmgw)"
+
+msgid "the wallet is not available ({}): nothing was sent to lmgw"
+msgstr "el monedero no está disponible ({}): no se envió nada a lmgw"
+
+msgid "someone else used this code: delete the device on lmgw's Devices card"
+msgstr "otra persona usó este código: borra el dispositivo en la tarjeta Dispositivos de lmgw"
+
+msgid "Try again; if it keeps failing, make a new link"
+msgstr "Vuelve a intentarlo; si sigue fallando, crea un enlace nuevo"
+
+msgid "Pair again"
+msgstr "Vincular de nuevo"
+
+msgid "pair again"
+msgstr "vincular de nuevo"
+
+msgid "the pairing is not stored yet"
+msgstr "la vinculación aún no está guardada"
+
+msgid "the pairing is still not stored: {}"
+msgstr "la vinculación sigue sin guardarse: {}"
+
+msgid "the server refused this device's certificate with TLS's {} alert, before it proved to be your lmgw: Kai keeps the pairing and tries again"
+msgstr "el servidor rechazó el certificado de este dispositivo con la alerta TLS {} antes de demostrar que era tu lmgw: Kai conserva la vinculación y lo reintenta"
+
+msgid "Pairing with lmgw…"
+msgstr "Vinculando con lmgw…"
+
+msgid "Kai enrols its new key"
+msgstr "Kai registra su clave nueva"
+
+msgid "lmgw refused the enrolment: {} ({})"
+msgstr "lmgw rechazó el registro: {} ({})"
+
+msgid "lmgw did not answer the enrolment within {} s (lmgw.timeout_s)"
+msgstr "lmgw no respondió al registro en {} s (lmgw.timeout_s)"
+
+msgid "A pairing link asks Kai to pair with this gateway: Kai makes a key of its own and enrols it with the link's one-time token, then you confirm the code Kai shows on lmgw's Devices card. Pair only if you just opened the link from lmgw's Devices card; Cancel changes nothing."
+msgstr "Un enlace de vinculación pide a Kai que se vincule con esta pasarela: Kai crea una clave propia y la registra con el token de un solo uso del enlace; después confirmas el código que muestra Kai en la tarjeta Dispositivos de lmgw. Vincula solo si acabas de abrir el enlace desde la tarjeta Dispositivos de lmgw; Cancelar no cambia nada."
+
+msgid "Paste the pairing link that lmgw shows when you pair a device (Connect → Apps & devices). It starts with lmgw-pair: and carries a one-time token: Kai makes a key of its own, which stays in the wallet, and enrols it with lmgw. Check the gateway and the device below before you press Pair, then confirm the code Kai shows on lmgw's Devices card. Once paired, Kai clears the link from the clipboard; Klipper's history may still hold a copy."
+msgstr "Pega el enlace de vinculación que muestra lmgw al vincular un dispositivo (Connect → Apps & devices). Empieza por lmgw-pair: y contiene un token de un solo uso: Kai crea una clave propia, que se queda en el monedero, y la registra en lmgw. Comprueba abajo la pasarela y el dispositivo antes de pulsar Vincular y luego confirma el código que muestra Kai en la tarjeta Dispositivos de lmgw. Tras vincular, Kai quita el enlace del portapapeles; el historial de Klipper aún puede guardar una copia."
+
+msgid "Kai: web pages and lmgw's admin tools"
+msgstr "Kai: páginas web y herramientas de administración de lmgw"
+
+msgid "Kai reads web pages in Firefox and {}. A page's text can steer the model, and at this level it reaches {}. This may be unwise."
+msgstr "Kai lee páginas web en Firefox y {}. El texto de una página puede dirigir al modelo, y a este nivel alcanza {}. Puede que no sea prudente."
+
+msgid "can change lmgw (admin level: full)"
+msgstr "puede cambiar lmgw (nivel de administración: full)"
+
+msgid "can read lmgw's configuration (admin level: read only)"
+msgstr "puede leer la configuración de lmgw (nivel de administración: read only)"
+
+msgid "has lmgw's admin tools (admin level: {})"
+msgstr "tiene las herramientas de administración de lmgw (nivel de administración: {})"
+
+msgid "lmgw's configuration and the tools that run programs"
+msgstr "la configuración de lmgw y las herramientas que ejecutan programas"
+
+msgid "lmgw's configuration"
+msgstr "la configuración de lmgw"
+
+msgid "lmgw's admin tools"
+msgstr "las herramientas de administración de lmgw"
+
+msgid "Kai could not speak it: {}"
+msgstr "Kai no ha podido decirlo: {}"

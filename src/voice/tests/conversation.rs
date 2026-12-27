@@ -284,7 +284,7 @@ async fn a_deleted_or_archived_thread_makes_kai_ask_for_the_conversation_again()
     let m = r
         .until(|m| m.voice.thread.as_deref() == Some(crate::voice::UNTITLED))
         .await;
-    assert_eq!(render(&m).title, "Kai: New chat");
+    assert_eq!(render(&m).title, "Kai: New conversation");
     // The delete's folder.current to none names the thread that went: asked for already.
     r.feed.raise(LinkEvent::Folder(FolderEvent::Current {
         folder_id: 3,

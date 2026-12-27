@@ -4,13 +4,15 @@
 //! anything goes to lmgw.
 //!
 //! The table is the Chat's call sites as read in lmgw's `crates/lmgw-chat-ui` and
-//! `crates/lmgw-ui-kit` (WP3b, checked against lmgw 0.6.0), not lmgw's whole
+//! `crates/lmgw-ui-kit` (WP3b, checked against lmgw 0.9.0), not lmgw's whole
 //! Chat plane: the profile editor's writes (`POST /chat/api/profiles` and its `/{id}`,
 //! `/{id}/reset`, `/{id}/delete`, `/preview`, `/test`, `/speak`), which the Chat does not render
 //! (it reads the list only), are not in it, nor is `GET /chat/api/profiles/{id}`, which nothing
 //! calls, nor `GET /chat/api/folders` (the Chat reads the folders inside `GET /chat/api/threads`).
 //! `/v1/realtime` is a WebSocket the sidebar does not proxy yet (§8.2), and the rest of `/v1` and
-//! every `/api` route are not the Chat's.
+//! every `/api` route are not the Chat's. The Chat's **Release hold** button posts to
+//! `/api/op/hold_set`, the owner's switch, which lmgw's device listener does not serve: Kai
+//! refuses it like every `/api` route.
 //!
 //! Segments: `{id}` is a whole number lmgw's `i64` reads (a temporary thread's is negative);
 //! `{name}` (a tool label, a call's or a task's id) is one segment of URL characters. Every segment,
@@ -117,7 +119,11 @@ const ROUTES: &[Route] = &[
     post(&[C, A, T, Id, Lit("speech"), Lit("stop")]),
     post(&[C, A, T, Id, Lit("tasks"), Name, Lit("cancel")]),
     post(&[C, A, T, Id, Lit("media"), Name, Lit("cancel")]),
+    // A delete takes the message with everything under it; its body may name how many that
+    // is (`expect`), which lmgw checks.
     post(&[C, A, T, Id, Lit("messages"), Id, Lit("delete")]),
+    // Another of a message's answers is followed: it starts no turn.
+    post(&[C, A, T, Id, Lit("variant")]),
     post(&[C, A, T, Id, Lit("messages"), Id, Lit("speak")]),
     // Turns.
     turn(&[C, A, T, Id, Lit("send")]),
@@ -302,6 +308,8 @@ mod tests {
             ("POST", "/chat/api/threads/7/media/call_ab-1/cancel"),
             ("POST", "/chat/api/threads/7/tasks/4/cancel"),
             ("POST", "/chat/api/threads/7/messages/30/speak"),
+            ("POST", "/chat/api/threads/7/messages/30/delete"),
+            ("POST", "/chat/api/threads/7/variant"),
             ("POST", "/chat/api/folders/3/current"),
             ("POST", "/chat/api/attachments/9/media"),
             // lmgw's i64 ids, the whole range.
@@ -314,7 +322,7 @@ mod tests {
             assert_eq!((a.path.as_str(), a.turn), (p, None), "{m} {p}");
         }
         // The count the docs give (kai-firefox's operations.md, Kai's design WP24).
-        assert_eq!(ROUTES.len(), 51);
+        assert_eq!(ROUTES.len(), 52);
     }
 
     #[test]
@@ -357,6 +365,7 @@ mod tests {
             // The admin plane, the rest of /v1, the realtime socket.
             ("GET", "/api/settings-full"),
             ("GET", "/api/events"),
+            ("POST", "/api/op/hold_set"),
             ("POST", "/v1/chat/completions"),
             ("GET", "/v1/realtime?chat_thread=7"),
             // The profile editor's writes and a read nothing calls.

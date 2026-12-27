@@ -1437,6 +1437,8 @@ async fn pdftotext_missing_slow_long_or_failing_is_said() {
         let dir = tempfile::tempdir().unwrap();
         let peek = stub(dir.path(), "exec cat /etc/os-release");
         let e = stubbed(&peek, Vec::new(), &limits()).await.unwrap_err();
-        assert!(e.contains("No such file or directory"), "{e}");
+        // cat says why in the owner's language (LANG goes into the sandbox), so the file it could
+        // not open is what this checks.
+        assert!(e.contains("/etc/os-release"), "{e}");
     }
 }

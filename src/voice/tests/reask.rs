@@ -136,7 +136,7 @@ async fn a_404_on_the_rebind_asks_again_and_binds_the_next_answer() {
         r.mock.with(|s| {
             s.answers_first.push(super::super::link::ThreadRef {
                 id: 900,
-                title: "New chat".into(),
+                title: "New conversation".into(),
             });
             s.refuse_opens.push((
                 404,
@@ -164,7 +164,7 @@ async fn a_404_on_a_presss_bind_binds_the_next_answer_with_the_hold() {
     r.mock.with(|s| {
         s.answers_first.push(super::super::link::ThreadRef {
             id: 900,
-            title: "New chat".into(),
+            title: "New conversation".into(),
         });
         s.refuse_opens.push((404, None, "HTTP 404".into()));
     });

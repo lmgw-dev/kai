@@ -194,6 +194,10 @@ pub struct ToolInfo {
     pub default_level: String,
     /// Only listed while `policy.config_tools` is on (K30).
     pub config_tool: bool,
+    /// Confirmed for every caller by default, the owner included (K24: `Ask::Always`); the page
+    /// marks it as one to be careful with.
+    #[serde(default)]
+    pub asks_always: bool,
     /// Firefox's hands-and-eyes switch (`browser.hands_and_eyes`) makes its default "allow if
     /// trusted" while it is on.
     #[serde(default)]
@@ -252,6 +256,699 @@ pub fn word_name(word: &str) -> &str {
     }
 }
 
+/// The Desktop page's capabilities, in the order Kai lists them (`kai_desktop::caps::Capability`):
+/// each with the name the page gives it and the line under it, what Kai does through it, so an
+/// owner who does not know the word sees what a provider choice touches. Kai's side checks that
+/// they are its capabilities (`src/settings/window/tests.rs`).
+pub const CAPABILITIES: [(&str, &str, &str); 11] = [
+    (
+        "windows",
+        "Windows",
+        "List, switch, move, tile and close windows.",
+    ),
+    (
+        "capture",
+        "Screenshots",
+        "See a window or the whole screen.",
+    ),
+    (
+        "accessibility",
+        "Window contents",
+        "Read a window's text and selection, press its buttons.",
+    ),
+    (
+        "launch",
+        "Starting",
+        "Start applications, open files and links, run commands.",
+    ),
+    (
+        "search",
+        "File search",
+        "Find files and recently used ones.",
+    ),
+    (
+        "clipboard",
+        "Clipboard",
+        "Read and set the clipboard and its history.",
+    ),
+    (
+        "media",
+        "Media",
+        "Play, pause and skip in the media player.",
+    ),
+    ("audio", "Volume", "Set the volume, mute."),
+    (
+        "session",
+        "Session",
+        "Lock the screen, suspend, brightness, night light.",
+    ),
+    (
+        "notify",
+        "Notifications",
+        "Show notifications and questions, do not disturb.",
+    ),
+    ("input", "Typing", "Type text and press keys."),
+];
+/// The Tools page's groups, in Kai's order (`kai_desktop::contract::areas`): each with the name the
+/// page gives it and the line under its heading. A group the list lacks (the live checks' own) is
+/// shown by its word. Kai's side checks that every area is here (`src/settings/window/tests.rs`).
+pub const TOOL_AREAS: [(&str, &str, &str); 13] = [
+    (
+        "conversation",
+        "Conversation",
+        "Keep listening without the talk key, and stop again.",
+    ),
+    (
+        "overlay",
+        "Overlays",
+        "Show texts, images, emotes, the weather and app views over the desktop.",
+    ),
+    (
+        "windows",
+        "Windows",
+        "See what is open, and switch, move, tile and close windows.",
+    ),
+    (
+        "session",
+        "System",
+        "Media, volume, notifications and questions, clipboard, screen lock, brightness, suspend.",
+    ),
+    (
+        "read",
+        "Reading",
+        "Screenshots, a window's text, the selection, files and the clipboard.",
+    ),
+    (
+        "launch",
+        "Starting",
+        "Open files and links, start applications, run commands.",
+    ),
+    (
+        "config",
+        "Kai's configuration",
+        "Read and change Kai's settings and these rules; only while offered above.",
+    ),
+    (
+        "delegate",
+        "Helpers",
+        "Helper models that look at the screen or search the computer and answer in words.",
+    ),
+    (
+        "input",
+        "Typing and clicking",
+        "Type text, press keys and press a window's buttons, as you would.",
+    ),
+    (
+        "personality",
+        "Personality",
+        "Switch how the conversation talks.",
+    ),
+    (
+        "routines",
+        "Routines",
+        "Write routines and switch them on or off.",
+    ),
+    (
+        "jobs",
+        "Jobs",
+        "Work Kai does in the background: list it, cancel it, have its result spoken.",
+    ),
+    (
+        "browser",
+        "Firefox",
+        "Tabs, reading a page, filling it in, reading aloud, and Firefox's own windows.",
+    ),
+];
+
+/// The Tools page's rows: each tool with the name the page gives it and what it does, in plain
+/// words. The tool's own word stays under the name, and the description the model reads is its
+/// tooltip. A tool the list lacks is shown by its word and that description. Kai's side checks
+/// that every tool is here (`src/settings/window/tests.rs`).
+pub const TOOLS: [(&str, &str, &str); 119] = [
+    // conversation
+    (
+        "conversation_start",
+        "Start a conversation",
+        "Keep listening without the talk key.",
+    ),
+    (
+        "conversation_end",
+        "End the conversation",
+        "Stop listening; the talk key works as before.",
+    ),
+    // overlay
+    (
+        "overlay_text",
+        "Show a text",
+        "Show a text over the desktop.",
+    ),
+    (
+        "overlay_html",
+        "Show a page",
+        "Show a small web page over the desktop, without network.",
+    ),
+    (
+        "overlay_image",
+        "Show an image",
+        "Show an image from the web over the desktop.",
+    ),
+    (
+        "overlay_emote",
+        "Show an emote",
+        "Show a smiley, heart, check mark or the like.",
+    ),
+    (
+        "overlay_weather",
+        "Show the weather",
+        "Show the current weather and today's range.",
+    ),
+    (
+        "overlay_app",
+        "Show an app view",
+        "Show the view of a tool server's app over the desktop.",
+    ),
+    (
+        "overlay_hide",
+        "Hide overlays",
+        "Hide one overlay, or all of them.",
+    ),
+    (
+        "overlay_list",
+        "List overlays",
+        "Tell which overlays are shown now.",
+    ),
+    // windows
+    (
+        "desktop_context",
+        "Look at the desktop",
+        "Active window, screens, lock, do not disturb, media, battery.",
+    ),
+    ("window_list", "List windows", "List the open windows."),
+    (
+        "window_activate",
+        "Switch to a window",
+        "Bring a window to the front.",
+    ),
+    (
+        "window_close",
+        "Close a window",
+        "As its close button does; the app may ask to save.",
+    ),
+    ("window_minimize", "Minimize a window", "Minimize a window."),
+    (
+        "window_maximize",
+        "Maximize a window",
+        "Maximize a window, or restore it.",
+    ),
+    (
+        "window_fullscreen",
+        "Fullscreen",
+        "Put a window into fullscreen, or take it out.",
+    ),
+    (
+        "window_to_desktop",
+        "To another desktop",
+        "Move a window to another virtual desktop.",
+    ),
+    (
+        "window_to_output",
+        "To another screen",
+        "Move a window to another monitor.",
+    ),
+    (
+        "window_tile",
+        "Tile a window",
+        "Snap a window to a side or corner, or release it.",
+    ),
+    // session
+    (
+        "media_play_pause",
+        "Play or pause",
+        "Play the media player, or pause it.",
+    ),
+    ("media_next", "Next track", "Skip to the next track."),
+    (
+        "media_previous",
+        "Previous track",
+        "Go back to the previous track.",
+    ),
+    (
+        "volume_set",
+        "Set the volume",
+        "Set the volume, 0 to 100 percent.",
+    ),
+    ("mute", "Mute", "Mute the sound, or unmute it."),
+    (
+        "notify",
+        "Show a notification",
+        "Show you a desktop notification.",
+    ),
+    (
+        "ask",
+        "Ask you",
+        "Ask you a question with buttons and wait for the answer.",
+    ),
+    (
+        "clipboard_set",
+        "Fill the clipboard",
+        "Put text on the clipboard, replacing what it holds.",
+    ),
+    ("lock_screen", "Lock the screen", "Lock the screen."),
+    ("dnd", "Do not disturb", "Switch do not disturb on or off."),
+    (
+        "night_light",
+        "Night light",
+        "Resume or pause the night light.",
+    ),
+    (
+        "brightness_set",
+        "Set the brightness",
+        "Set the screen brightness (never fully dark).",
+    ),
+    ("suspend", "Suspend", "Put the computer to sleep."),
+    // read
+    (
+        "see_window",
+        "Screenshot of a window",
+        "See a window's content as an image.",
+    ),
+    (
+        "see_screen",
+        "Screenshot of the screen",
+        "See a whole monitor as an image.",
+    ),
+    (
+        "read_window",
+        "Read a window",
+        "Read a window's text and controls.",
+    ),
+    (
+        "read_selection",
+        "Read the selection",
+        "Read the text selected in the active window.",
+    ),
+    ("find_files", "Find files", "Find files by name or content."),
+    (
+        "recent_files",
+        "Recent files",
+        "List the recently used files.",
+    ),
+    (
+        "clipboard_get",
+        "Read the clipboard",
+        "Read the text on the clipboard.",
+    ),
+    (
+        "clipboard_history",
+        "Clipboard history",
+        "List what was on the clipboard before.",
+    ),
+    // launch
+    (
+        "open",
+        "Open",
+        "Open a file, folder or link with its usual application.",
+    ),
+    (
+        "app_launch",
+        "Start an application",
+        "Start an installed application.",
+    ),
+    (
+        "run_command",
+        "Run a command",
+        "Run a program on this computer and read its output.",
+    ),
+    // config
+    (
+        "config_list",
+        "List settings",
+        "List Kai's settings and their values.",
+    ),
+    (
+        "config_get",
+        "Read a setting",
+        "Read one of Kai's settings.",
+    ),
+    (
+        "config_set",
+        "Change a setting",
+        "Change one of Kai's settings.",
+    ),
+    (
+        "config_unset",
+        "Reset a setting",
+        "Remove a setting, so its default applies.",
+    ),
+    (
+        "tool_state_set",
+        "Change what happens",
+        "Change a tool's \"When called\" on this page.",
+    ),
+    (
+        "tool_level_set",
+        "Change who may call",
+        "Change a tool's \"Who may call\" on this page.",
+    ),
+    (
+        "provider_set",
+        "Change a desktop provider",
+        "Change a row of the Desktop page.",
+    ),
+    // delegate
+    (
+        "look",
+        "Look and describe",
+        "A helper model looks at a window or the screen and answers.",
+    ),
+    (
+        "find",
+        "Search the computer",
+        "A helper model searches files and windows for what you describe.",
+    ),
+    // input
+    (
+        "ui_press",
+        "Press a button",
+        "Press a button, link or menu item of a window.",
+    ),
+    (
+        "type_text",
+        "Type text",
+        "Type text where the keyboard focus is.",
+    ),
+    (
+        "key_press",
+        "Press keys",
+        "Press keys or shortcuts such as ctrl+a.",
+    ),
+    // personality
+    (
+        "personality_set",
+        "Switch the personality",
+        "Switch the conversation to another profile.",
+    ),
+    // routines
+    (
+        "routine_create",
+        "Write a routine",
+        "Write a new routine as a draft; it stays off until you switch it on.",
+    ),
+    (
+        "routine_enable",
+        "Switch a routine",
+        "Switch a routine on or off; on is always shown to you first.",
+    ),
+    // jobs
+    (
+        "jobs",
+        "List jobs",
+        "List the running and the finished jobs.",
+    ),
+    ("job_cancel", "Cancel a job", "Cancel a running job."),
+    (
+        "job_announce",
+        "Speak a job's result",
+        "Choose whether a job's result is spoken or only notified.",
+    ),
+    // browser
+    (
+        "browser_context",
+        "Where you are in Firefox",
+        "Your tab, what has the focus, the selection, how far down the page you are, and what was just announced.",
+    ),
+    (
+        "tab_list",
+        "List the tabs",
+        "Every open tab with its title and address.",
+    ),
+    (
+        "tab_open",
+        "Open a tab",
+        "Opens an address in a new tab, or searches for text that is no address.",
+    ),
+    (
+        "tab_go",
+        "Go to an address",
+        "Loads an address in a tab, or searches there.",
+    ),
+    (
+        "tab_switch",
+        "Switch to a tab",
+        "Brings a tab to the front.",
+    ),
+    (
+        "tab_close",
+        "Close a tab",
+        "Closes a tab; what a form held can be lost.",
+    ),
+    ("tab_back", "Go back", "Back to the tab's previous page."),
+    (
+        "tab_forward",
+        "Go forward",
+        "Forward to the tab's next page.",
+    ),
+    (
+        "tab_reload",
+        "Reload the page",
+        "Loads the tab's page again.",
+    ),
+    (
+        "tab_mute",
+        "Mute a tab",
+        "Mutes a tab's sound, or unmutes it.",
+    ),
+    (
+        "page_outline",
+        "Outline of the page",
+        "The page's headings and its main parts, in order.",
+    ),
+    (
+        "page_controls",
+        "Controls in view",
+        "The links, buttons and fields you can see, with their names and values.",
+    ),
+    ("page_links", "All links", "Every link of the page."),
+    (
+        "page_fields",
+        "All form fields",
+        "Every form field of the page.",
+    ),
+    (
+        "page_text",
+        "Read the page",
+        "The page's article, or a PDF's text page by page.",
+    ),
+    (
+        "page_text_all",
+        "Read everything",
+        "All of the page's text in reading order.",
+    ),
+    (
+        "page_text_visible",
+        "Read what is in view",
+        "The text you can see, in reading order.",
+    ),
+    (
+        "element_text",
+        "Read one element",
+        "One element's text; for a heading, its whole section.",
+    ),
+    (
+        "table_read",
+        "Read a table",
+        "A table as lines, each cell with its row and column headers.",
+    ),
+    (
+        "page_selection",
+        "Read the selection",
+        "The text selected in the page; never a password field's.",
+    ),
+    (
+        "page_find",
+        "Find in the page",
+        "Finds text and says where it is; Firefox highlights it.",
+    ),
+    (
+        "page_see",
+        "See the page",
+        "A screenshot of the part of the page you can see.",
+    ),
+    (
+        "element_see",
+        "See one element",
+        "A screenshot of one image, chart or control.",
+    ),
+    (
+        "element_press",
+        "Press something",
+        "Presses a link, button or other control.",
+    ),
+    (
+        "element_fill",
+        "Fill in a field",
+        "Replaces a field's text.",
+    ),
+    (
+        "element_choose",
+        "Choose an option",
+        "Picks an option of a list or radio group by its label.",
+    ),
+    (
+        "element_check",
+        "Tick a box",
+        "Ticks a checkbox or switch, or unticks it.",
+    ),
+    (
+        "element_file",
+        "Attach a file",
+        "Hands a file of this computer to a file field, without a file picker.",
+    ),
+    (
+        "element_focus",
+        "Focus something",
+        "Moves the keyboard focus to an element.",
+    ),
+    (
+        "element_hover",
+        "Point at something",
+        "Moves the pointer over an element, for menus that open that way.",
+    ),
+    (
+        "element_drag",
+        "Drag something",
+        "Drags an element onto another.",
+    ),
+    (
+        "element_show",
+        "Scroll it into view",
+        "Brings an element into view.",
+    ),
+    (
+        "element_scroll",
+        "Scroll inside a part",
+        "Scrolls inside a scrolling part of the page.",
+    ),
+    (
+        "page_scroll",
+        "Scroll the page",
+        "Scrolls the page up or down.",
+    ),
+    (
+        "page_key",
+        "Send keys to the page",
+        "Sends key presses to whatever has the focus in the page.",
+    ),
+    (
+        "hints_show",
+        "Number the controls",
+        "Puts numbered labels over the controls in view.",
+    ),
+    (
+        "hints_hide",
+        "Remove the numbers",
+        "Removes the numbered labels again.",
+    ),
+    (
+        "element_point",
+        "Point at it and ask",
+        "Rings an element for a moment, to ask: this one?",
+    ),
+    (
+        "page_zoom",
+        "Zoom the page",
+        "Sets the tab's zoom; Firefox zooms the whole site alike.",
+    ),
+    (
+        "reader_view",
+        "Reader view",
+        "Turns Firefox's Reader view on or off.",
+    ),
+    (
+        "bookmarks_find",
+        "Find a bookmark",
+        "Searches your bookmarks.",
+    ),
+    (
+        "history_find",
+        "Find in the history",
+        "Searches the pages you visited.",
+    ),
+    (
+        "downloads_list",
+        "List the downloads",
+        "Firefox's downloads with file, size and state.",
+    ),
+    (
+        "page_source",
+        "The page's source",
+        "The HTML the server sent for the page, fetched again.",
+    ),
+    (
+        "page_dom",
+        "The live page as HTML",
+        "The document as it is right now, frames included.",
+    ),
+    (
+        "element_dom",
+        "One element as HTML",
+        "One element's live HTML.",
+    ),
+    (
+        "page_css",
+        "Add a style sheet",
+        "Styles the page until it is left.",
+    ),
+    (
+        "page_css_remove",
+        "Remove the style sheet",
+        "Removes a style sheet Kai added.",
+    ),
+    (
+        "page_script",
+        "Run a script beside the page",
+        "Runs JavaScript on the page, without the page's own variables.",
+    ),
+    (
+        "page_script_main",
+        "Run a script in the page",
+        "Runs JavaScript where the page's own scripts and variables live.",
+    ),
+    (
+        "read_aloud",
+        "Read aloud",
+        "Reads the page aloud in Kai's voice.",
+    ),
+    (
+        "read_aloud_from",
+        "Read aloud from here",
+        "Reads the page aloud from one element on.",
+    ),
+    ("read_pause", "Pause reading", "Pauses the reading aloud."),
+    (
+        "read_resume",
+        "Go on reading",
+        "Reads on from the paragraph it paused in.",
+    ),
+    (
+        "read_skip",
+        "Skip paragraphs",
+        "Skips paragraphs and reads on from there.",
+    ),
+    (
+        "firefox_ui",
+        "Firefox's own windows",
+        "What Firefox shows around the page: dialogs, prompts, bars and menus.",
+    ),
+    (
+        "firefox_press",
+        "Press in Firefox itself",
+        "Presses a control of Firefox's own, such as a permission prompt's Allow.",
+    ),
+];
+
+/// `ui.language`: the page is built again in the language it names (`crate::i18n`).
+pub const LANGUAGE_KEY: &str = "ui.language";
 /// Kai's conversation as the core knows it (`GET /api/conversation`, the Personality page's
 /// header and the editor's thread and model).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

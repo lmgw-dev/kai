@@ -64,6 +64,15 @@ pub fn approval_applies(spec: &ToolSpec, args: &Args) -> bool {
     !(spec.name == kai_desktop::contract::routines::ENABLE && args.boolean("on") == Some(true))
 }
 
+/// Whether a tool's confirmation may offer "always allow" (`server::Shared::always_option`), which
+/// sets it to `allow_trusted` at one tick. Not K24's confirmed-by-default tools (`run_command`,
+/// `ui_press`, `type_text`, `key_press`) and not a routine, whose `routine.toml` gets at most
+/// confirmation (K28) and whose folder may change after the tick (both `Ask::Always`); not K30's
+/// configuration tools either. The owner widens those in the settings window, tool by tool.
+pub fn always_allowable(spec: &ToolSpec) -> bool {
+    spec.ask != Ask::Always && !kai_desktop::contract::config::is_config_tool(spec.name)
+}
+
 /// Who a call runs as, from `_meta["lmgw/caller"]` (or an approver from `lmgw/approval.by`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Caller {

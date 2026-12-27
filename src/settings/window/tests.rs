@@ -365,6 +365,52 @@ fn the_page_offers_the_words_kai_accepts() {
     }
 }
 
+/// The Tools page names and explains every group and tool of the contract, each once, the groups
+/// in Kai's order (the live checks' own group aside): a new or renamed tool fails here, not by
+/// being shown by its bare word.
+#[test]
+fn the_tools_pages_names_are_the_contracts() {
+    let areas: Vec<&str> = kai_desktop::contract::areas()
+        .into_iter()
+        .map(|a| a.name)
+        .filter(|a| *a != "live")
+        .collect();
+    let page: Vec<&str> = wire::TOOL_AREAS.iter().map(|(a, _, _)| *a).collect();
+    assert_eq!(page, areas);
+    let mut tools: Vec<&str> = kai_desktop::contract::areas()
+        .into_iter()
+        .filter(|a| a.name != "live")
+        .flat_map(|a| a.tools.iter().map(|t| t.name))
+        .collect();
+    let mut page: Vec<&str> = wire::TOOLS.iter().map(|(t, _, _)| *t).collect();
+    tools.sort_unstable();
+    page.sort_unstable();
+    let len = page.len();
+    page.dedup();
+    assert_eq!(page.len(), len, "a tool is there twice");
+    assert_eq!(page, tools);
+    // The careful mark is K24's confirmed-by-default tools.
+    let careful: Vec<String> = tools::all()
+        .into_iter()
+        .filter(|t| t.asks_always)
+        .map(|t| t.name)
+        .collect();
+    assert!(careful.iter().any(|t| t == "run_command"), "{careful:?}");
+    assert!(!careful.iter().any(|t| t == "window_list"), "{careful:?}");
+}
+
+/// The Desktop page names and explains Kai's capabilities, each once and in Kai's order: a new or
+/// renamed capability fails here, not by being shown without its line.
+#[test]
+fn the_desktop_pages_capabilities_are_kais() {
+    let page: Vec<&str> = wire::CAPABILITIES.iter().map(|(c, _, _)| *c).collect();
+    let kai: Vec<&str> = kai_desktop::caps::Capability::ALL
+        .iter()
+        .map(|c| c.key())
+        .collect();
+    assert_eq!(page, kai);
+}
+
 #[test]
 fn the_csp_names_the_inline_script_by_its_hash_and_nothing_else_inline() {
     let page = br#"<html><head><link rel="stylesheet" href="/a.css"/>

@@ -59,14 +59,23 @@ if [[ "${1:-}" == "--inside" ]]; then
 
     # kscreen-doctor's in-process backend loses its output ids between reading and applying; the
     # launcher on the private bus keeps them. The bus activates nothing, so it is started here.
-    launcher=$(sed -n 's/^Exec=//p' /usr/share/dbus-1/services/org.kde.kscreen.service)
-    QT_QPA_PLATFORM=wayland "$launcher" > "$dir/kscreen.log" 2>&1 &
-    pids+=($!)
-    end=$((SECONDS + 10))
-    until busctl --user status org.kde.KScreen > /dev/null 2>&1; do
-        (( SECONDS < end )) || { echo "the kscreen backend did not start (see $dir/kscreen.log)" >&2; exit 1; }
-        sleep 0.1
-    done
+    # libkscreen 6.8 ships neither the launcher nor its service file any more: then the in-process
+    # backend is all there is, and only a check that switches an output is affected, so this says so
+    # and runs on (KAI_NESTED_OUTPUT still goes through kscreen-doctor).
+    service=/usr/share/dbus-1/services/org.kde.kscreen.service
+    if [[ -f $service ]]; then
+        launcher=$(sed -n 's/^Exec=//p' "$service")
+        QT_QPA_PLATFORM=wayland "$launcher" > "$dir/kscreen.log" 2>&1 &
+        pids+=($!)
+        end=$((SECONDS + 10))
+        until busctl --user status org.kde.KScreen > /dev/null 2>&1; do
+            (( SECONDS < end )) || { echo "the kscreen backend did not start (see $dir/kscreen.log)" >&2; exit 1; }
+            sleep 0.1
+        done
+    else
+        echo "no $service (libkscreen without the backend launcher): kscreen-doctor uses its \
+in-process backend, where switching an output may be unreliable" >&2
+    fi
 
     export KAI_NESTED_OUTPUT=$dir/output.sh KAI_NESTED_KWIN_LOG=$dir/kwin.log
     code=0

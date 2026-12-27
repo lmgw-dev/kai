@@ -7,7 +7,8 @@
 //! temporary configuration file, the page is driven through its own DOM: the policy table's
 //! selects, the provider table, the settings list with an accepted value and a refused one (the
 //! file is read after each). The page may reach nothing else: a fetch of the ring's origin and of a
-//! loopback server fail. KWin's frame is the window's (no GTK title bar), the zoom is 125 %. The
+//! loopback server fail. The window carries no frame of the desktop's and no GTK title bar: the
+//! page's own bar holds the buttons and the page rounds its corners itself. The zoom is 125 %. The
 //! page's console is on stdout (`KAI_WINDOW_CONSOLE`), and a CSP violation fails the run.
 //!
 //! The Personality page ([`personality`]) runs against a dev lmgw the script started: the stand-in
@@ -225,7 +226,8 @@ impl Run {
     fn row_js(selector: &str, key: &str, body: &str) -> String {
         format!(
             "(() => {{ const rows = [...document.querySelectorAll('{selector}')]; \
-             const row = rows.find(r => r.textContent.trim().startsWith('{key}')); \
+             const row = rows.find(r => r.textContent.trim().startsWith('{key}') \
+               || r.querySelector('.field-key')?.textContent === '{key}'); \
              if (!row) return 'no row {key}'; {body} }})()"
         )
     }
@@ -408,7 +410,13 @@ async fn close(r: &mut Run) {
 }
 
 async fn drive(r: &mut Run) {
-    let rows = "document.querySelectorAll('table.tools tbody tr').length";
+    // The window opens on General: the basic topics, not the tools.
+    let general = r
+        .until("document.querySelector('.settings .sec') !== null", 40)
+        .await;
+    r.ok("the window opens on its General page", general, "");
+    r.page("Tools").await;
+    let rows = "document.querySelectorAll('.boxed .tool-row').length";
     let up = r.until(&format!("{rows} > 20"), 40).await;
     let n = r.js(rows).await;
     r.ok(
@@ -426,10 +434,63 @@ async fn drive(r: &mut Run) {
         r.win().view.zoom_level() == 1.25,
         r.win().view.zoom_level(),
     );
+    // The window carries no frame of the desktop's and no GTK header bar: the page's own bar has
+    // the buttons, as lmgw's does (the owner's wish of 2026-11-23).
+    let bar_h = r
+        .win()
+        .window
+        .titlebar()
+        .map(|b| b.allocated_height())
+        .unwrap_or(0);
     r.ok(
-        "no GTK header bar: the window has no titlebar widget",
-        r.win().window.titlebar().is_none(),
-        "KWin's frame",
+        "no frame of the desktop's and no header bar of GTK's own",
+        bar_h <= 1,
+        format!("the title bar widget is {bar_h} px high"),
+    );
+    let buttons = r
+        .js("[...document.querySelectorAll('.wbar .wbtn')].map(b => b.dataset.windowButton).join(',')")
+        .await;
+    r.ok(
+        "the page's bar carries the window buttons",
+        buttons == "minimize,maximize,close",
+        &buttons,
+    );
+    // What the page says about itself: the class the shell sets and the rounding it clips to.
+    const CORNERS: &str = "document.documentElement.classList.contains('maximized') + ' ' + \
+                           getComputedStyle(document.documentElement).clipPath";
+    let rounded = r.js(CORNERS).await;
+    r.js("document.querySelector('.wbtn[data-window-button=\"maximize\"]').click(); 'done'")
+        .await;
+    sleep(600).await;
+    let maximized = r.win().window.is_maximized();
+    let squared = r.js(CORNERS).await;
+    r.js("document.querySelector('.wbtn[data-window-button=\"maximize\"]').click(); 'done'")
+        .await;
+    sleep(600).await;
+    r.ok(
+        "the maximize button maximizes the window and restores it",
+        maximized && !r.win().window.is_maximized(),
+        format!(
+            "maximized {maximized}; back {}",
+            !r.win().window.is_maximized()
+        ),
+    );
+    // The corners are the page's (WebKitGTK paints past any clip of the shell's) and square where
+    // the frame has no radius: maximized, fullscreen or tiled.
+    r.ok(
+        "the page rounds its own corners and squares them while the window is maximized",
+        rounded.starts_with("false inset(") && squared == "true none",
+        format!("open: {rounded}; maximized: {squared}"),
+    );
+    let (back, clear) = (
+        r.js(CORNERS).await,
+        r.js("getComputedStyle(document.body).backgroundColor")
+            .await,
+    );
+    r.ok(
+        "the corners are round again once it is restored, over a canvas that stays clear",
+        back.starts_with("false inset(") && clear.replace(' ', "") == "rgba(0,0,0,0)",
+        format!("{back}; the body's background is {clear}"),
     );
     let (w, h) = r.win().window.size();
     r.ok(
@@ -439,9 +500,64 @@ async fn drive(r: &mut Run) {
     );
     r.shot("tools").await;
 
+    // Tools in plain words: a legend, the groups by their names, a tool by its name with its own
+    // word under it and the careful mark where Kai asks every time.
+    let legend = r
+        .js("document.querySelectorAll('.tools-legend li').length")
+        .await;
+    let row = r
+        .js(&Run::row_js(
+            ".boxed .tool-row",
+            "Run a command",
+            "return [row.querySelector('.tool-key')?.textContent, \
+             row.querySelector('.chip.careful') !== null, \
+             row.querySelector('.prow-text')?.title.length > 0].join('/');",
+        ))
+        .await;
+    let calm = r
+        .js(&Run::row_js(
+            ".boxed .tool-row",
+            "List windows",
+            "return row.querySelector('.chip.careful') === null;",
+        ))
+        .await;
+    r.ok(
+        "the Tools page names the choices, the tools in plain words and marks the careful ones",
+        legend == "9" && row == "run_command/true/true" && calm == "true",
+        format!("{legend} legend lines; {row}; calm {calm}"),
+    );
+    let opened = r
+        .js("(() => { const h = [...document.querySelectorAll('.sec-toggle')].find(b => b.textContent.includes('Starting')); \
+             if (!h) return 'no group'; h.click(); h.scrollIntoView(); return 'done'; })()")
+        .await;
+    sleep(300).await;
+    r.ok("a group opens by its plain name", opened == "done", &opened);
+    let popped = r
+        .js(&Run::row_js(
+            ".boxed .tool-row",
+            "Run a command",
+            "row.scrollIntoView({block: 'center'}); row.querySelector('.info-btn').click(); return 'done';",
+        ))
+        .await;
+    let shown = r
+        .until(
+            "[...document.querySelectorAll('.info-pop')].some(p => p.offsetParent !== null \
+             && p.textContent.includes('run_command'))",
+            3,
+        )
+        .await;
+    r.ok(
+        "a tool's explanation opens in its window",
+        popped == "done" && shown,
+        &popped,
+    );
+    r.shot("tools-open").await;
+    r.js("window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); 'done'")
+        .await;
+
     // Tools: a state, then a level, written to the file at once and said "Saved" for a moment.
     let said = r
-        .pick("table.tools tbody tr", "run_command", 1, "allow")
+        .pick(".boxed .tool-row", "Run a command", 1, "allow")
         .await;
     r.ok("the policy select answers", said == "done", said);
     let wrote = r.file_has("run_command = \"allow\"", 5).await;
@@ -453,15 +569,15 @@ async fn drive(r: &mut Run) {
     let note = r
         .until(
             &Run::row_js(
-                "table.tools tbody tr",
-                "run_command",
+                ".boxed .tool-row",
+                "Run a command",
                 "return row.querySelector('.note.ok')?.textContent === 'Saved';",
             ),
             5,
         )
         .await;
     r.ok("the row says Saved", note, "");
-    r.pick("table.tools tbody tr", "run_command", 0, "owner")
+    r.pick(".boxed .tool-row", "Run a command", 0, "owner")
         .await;
     let wrote = r.file_has("run_command = \"owner\"", 5).await;
     r.ok(
@@ -469,8 +585,16 @@ async fn drive(r: &mut Run) {
         wrote,
         "policy.levels.run_command",
     );
-    r.pick("table.tools tbody tr", "run_command", 1, "").await;
+    r.pick(".boxed .tool-row", "Run a command", 1, "").await;
     sleep(400).await;
+    let still = r
+        .js("[...document.querySelectorAll('.sec')].filter(s => !s.classList.contains('closed')).map(s => s.querySelector('.sec-title').textContent).join(',')")
+        .await;
+    r.ok(
+        "changing a tool's rules leaves its group open",
+        still.split(',').any(|t| t == "Starting"),
+        &still,
+    );
     r.ok(
         "the default removes the state, the file's other lines stay",
         !r.file().contains("run_command = \"allow\"") && r.file().contains("# the headset echoes"),
@@ -480,14 +604,30 @@ async fn drive(r: &mut Run) {
     // Desktop.
     r.page("Desktop").await;
     let providers = r
-        .js("document.querySelectorAll('table.providers tbody tr').length")
+        .js("document.querySelectorAll('.boxed .provider-row').length")
         .await;
     r.ok(
         "the capabilities are listed",
         providers == "11",
         format!("{providers} rows"),
     );
-    r.pick("table.providers tbody tr", "Capture", 0, "fdo")
+    // Each row by the name the page gives it, with what Kai does through it under it.
+    let explained = r
+        .js(&Run::row_js(
+            ".boxed .provider-row",
+            "Screenshots",
+            "return row.querySelector('.tool-desc')?.textContent ?? 'no line';",
+        ))
+        .await;
+    let legend = r
+        .js("document.querySelectorAll('.providers-legend span').length")
+        .await;
+    r.ok(
+        "a capability has a plain name and a line, the provider words a legend",
+        explained == "See a window or the whole screen." && legend == "4",
+        format!("{explained}; {legend} legend lines"),
+    );
+    r.pick(".boxed .provider-row", "Screenshots", 0, "fdo")
         .await;
     let wrote = r.file_has("capture = \"fdo\"", 5).await;
     r.ok("the provider is in the file", wrote, "desktop.capture");
@@ -549,18 +689,139 @@ async fn drive(r: &mut Run) {
     );
 
     // Settings: an accepted value (the comments stay), a refused one (the file stays).
-    r.page("Settings").await;
+    r.page("General").await;
     let fields = r
-        .js("document.querySelectorAll('.settings .field').length")
+        .js("document.querySelectorAll('.settings .prow.setting').length")
         .await;
     r.ok(
         "every setting is listed",
         fields.parse::<usize>().unwrap_or(0) > 30,
         format!("{fields} fields"),
     );
+    // The catalog's sections, folded at first, the language first.
+    let sections = "[...document.querySelectorAll('.settings > .sec')]";
+    let folded = r
+        .js(&format!(
+            "{sections}.length + '/' + {sections}.filter(s => s.classList.contains('closed')).length \
+             + '/' + ({sections}[0]?.querySelector('.sec-title')?.textContent ?? '')"
+        ))
+        .await;
+    let mut parts = folded.split('/');
+    let (n, closed, first) = (parts.next(), parts.next(), parts.next());
+    r.ok(
+        "the sections start folded, the language first",
+        n == closed
+            && n.is_some_and(|n| n.parse::<usize>().unwrap_or(0) > 5)
+            && first == Some("Language"),
+        &folded,
+    );
+    r.shot("settings-folded").await;
+    let opened = r
+        .js("(() => { const h = [...document.querySelectorAll('.settings .sec-toggle')].find(b => b.textContent.includes('Voice')); \
+             if (!h) return 'no section'; h.click(); return 'done'; })()")
+        .await;
+    sleep(300).await;
+    r.ok("a section opens by its name", opened == "done", &opened);
+    // A setting's help line is behind its ⓘ: hidden at first, shown by a click.
+    let explained = r
+        .js(&Run::setting_js(
+            "voice.mode",
+            "const h = row.querySelector('.field-hint'); const b = row.querySelector('.info-btn'); \
+             if (!h || !b) return 'no hint or button'; const before = h.offsetParent === null; \
+             b.click(); return String(before);",
+        ))
+        .await;
+    let shown = r
+        .until(
+            &Run::setting_js(
+                "voice.mode",
+                "return row.querySelector('.field-hint').offsetParent !== null;",
+            ),
+            3,
+        )
+        .await;
+    r.ok(
+        "a help line is behind the info button",
+        explained == "true" && shown,
+        format!("hidden at first: {explained}; shown after the click: {shown}"),
+    );
+    r.shot("settings-open").await;
+    // A change inside an open section leaves it open (and the others as they were).
+    let open_sections = format!(
+        "{sections}.filter(s => !s.classList.contains('closed')).map(s => s.querySelector('.sec-title').textContent).join(',')"
+    );
+    let before = r.js(&open_sections).await;
+    r.js(&Run::setting_js(
+        "voice.on_at_start",
+        "const c = row.querySelector('.switch'); c.click(); return 'done';",
+    ))
+    .await;
+    let wrote = r.file_has("on_at_start = ", 5).await;
+    sleep(400).await;
+    let after = r.js(&open_sections).await;
+    r.ok(
+        "a change inside an open section leaves it open",
+        wrote && before == after && before == "Voice",
+        format!("before {before}; after {after}"),
+    );
+    r.js(&Run::setting_js(
+        "voice.on_at_start",
+        "row.querySelector('.switch').click(); return 'done';",
+    ))
+    .await;
+    sleep(400).await;
+    // Its window closes on a click elsewhere, and on Esc; one is open at a time.
+    let visible = |n: usize| {
+        format!(
+            "[...document.querySelectorAll('.info-pop')].filter(p => p.offsetParent !== null).length === {n}"
+        )
+    };
+    r.js("document.querySelector('.detail-hero h1').click(); 'done'")
+        .await;
+    let outside = r.until(&visible(0), 3).await;
+    r.js(
+        "(() => { const b = [...document.querySelectorAll('.settings .info-btn')].filter(b => b.offsetParent !== null); \
+          b[0].click(); b[1].click(); return 'done'; })()",
+    )
+    .await;
+    let one = r.until(&visible(1), 3).await;
+    r.js("window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); 'done'")
+        .await;
+    let esc = r.until(&visible(0), 3).await;
+    r.ok(
+        "an explanation closes on a click elsewhere and on Esc, and one is open at a time",
+        outside && one && esc,
+        format!("outside {outside}, one {one}, esc {esc}"),
+    );
+    // A section's Advanced part, opened, stays open when the page comes back.
+    r.js(
+        "(() => { const d = document.querySelector('.settings .sec:not(.closed) details.adv'); \
+          if (!d) return 'none'; d.querySelector('summary').click(); return 'done'; })()",
+    )
+    .await;
+    sleep(300).await;
+    r.page("Tools").await;
+    r.page("General").await;
+    let kept = r
+        .until(
+            &format!(
+                "({open_sections}) === 'Voice' && document.querySelector('.settings .sec:not(.closed) details.adv')?.open === true"
+            ),
+            5,
+        )
+        .await;
+    r.ok(
+        "an open section and its Advanced part stay open across a page switch",
+        kept,
+        r.js(&open_sections).await,
+    );
+    // The rest of the checks look at every setting: each section opened.
+    r.js("document.querySelectorAll('.settings .sec.closed .sec-toggle').forEach(b => b.click()); 'done'")
+        .await;
+    sleep(400).await;
     // The owner's rule (2026-10-19): a setting's label is its words, never its key.
     let keyed = r
-        .js("[...document.querySelectorAll('.settings .field > label')].map(l => l.textContent.trim()) \
+        .js("[...document.querySelectorAll('.settings .prow-label')].map(l => l.textContent.trim()) \
              .filter(t => /^[a-z_]+(\\.[a-z0-9_-]+)+$/.test(t) || t.includes('_')).join(', ')")
         .await;
     r.ok(
@@ -568,16 +829,19 @@ async fn drive(r: &mut Run) {
         keyed.is_empty(),
         &keyed,
     );
-    // The polish pass of 2026-10-19: plain checkboxes (no On/Off word), no raw folder id, labels
-    // on one line at 125 %, the pickers in place of identifier fields.
-    let words = r
-        .js("[...document.querySelectorAll('.settings .switch-line')].map(l => l.textContent.trim()) \
-             .filter(t => t !== '').join(', ')")
+    // The polish pass of 2026-10-19 and the look of lmgw taken over on 2026-11-23: a boolean is
+    // the kit's switch (`role="switch"`), its row says the setting's name and no On/Off word, no
+    // raw folder id, labels on one line at 125 %, the pickers in place of identifier fields.
+    let switches = r
+        .js("(() => { const s = [...document.querySelectorAll('.settings .prow .switch[role=\"switch\"]')]; \
+             const words = s.map(x => x.textContent.trim()).filter(t => t !== '').join(', '); \
+             return s.length + '/' + words; })()")
         .await;
+    let (count, words) = switches.split_once('/').unwrap_or(("0", ""));
     r.ok(
-        "a switch is a plain checkbox, with no On/Off word",
-        words.is_empty(),
-        &words,
+        "a boolean is the kit's switch, with no On/Off word",
+        count.parse::<u32>().is_ok_and(|n| n > 0) && words.is_empty(),
+        &switches,
     );
     let folder_id = r
         .js("document.querySelector('.settings .setting[data-key=\"conversation.folder_id\"]') === null")
@@ -588,11 +852,9 @@ async fn drive(r: &mut Run) {
         &folder_id,
     );
     let wrapped = r
-        .js(
-            "[...document.querySelectorAll('.settings .field > label')] \
+        .js("[...document.querySelectorAll('.settings .prow-label')] \
              .filter(l => l.getBoundingClientRect().height > 30) \
-             .map(l => l.textContent.trim()).join(' | ')",
-        )
+             .map(l => l.textContent.trim()).join(' | ')")
         .await;
     r.ok(
         "no label wraps onto a second line",
@@ -632,7 +894,7 @@ async fn drive(r: &mut Run) {
         .until(
             &Run::setting_js(
                 "audio.input",
-                "return row.querySelector('.ctl-reset button') !== null;",
+                "return row.querySelector('.prow-reset button') !== null;",
             ),
             5,
         )
@@ -640,7 +902,7 @@ async fn drive(r: &mut Run) {
     r.ok("Reset shows for a value that is not the default", reset, "");
     r.js(&Run::setting_js(
         "audio.input",
-        "row.querySelector('.ctl-reset button').click(); return 'done';",
+        "row.querySelector('.prow-reset button').click(); return 'done';",
     ))
     .await;
     let unset = r
@@ -648,7 +910,7 @@ async fn drive(r: &mut Run) {
             &Run::setting_js(
                 "audio.input",
                 "return row.querySelector('select').value === '' \
-                 && row.querySelector('.ctl-reset button') === null;",
+                 && row.querySelector('.prow-reset button') === null;",
             ),
             5,
         )
@@ -698,8 +960,8 @@ async fn drive(r: &mut Run) {
     .await;
     let aligned = r
         .until(
-            "(() => { const a = document.querySelector('.setting[data-key=\"voice.grace_s\"] .ctl-reset button'); \
-             const b = document.querySelector('.setting[data-key=\"ring.anchor\"] .ctl-reset button'); \
+            "(() => { const a = document.querySelector('.setting[data-key=\"voice.grace_s\"] .prow-reset button'); \
+             const b = document.querySelector('.setting[data-key=\"ring.anchor\"] .prow-reset button'); \
              return !!a && !!b && Math.abs(a.getBoundingClientRect().left - b.getBoundingClientRect().left) < 1; })()",
             5,
         )
@@ -707,7 +969,7 @@ async fn drive(r: &mut Run) {
     r.ok("Reset lines up across a number and a choice", aligned, "");
     r.js(&Run::setting_js(
         "ring.anchor",
-        "row.querySelector('.ctl-reset button').click(); return 'done';",
+        "row.querySelector('.prow-reset button').click(); return 'done';",
     ))
     .await;
     r.js(&Run::setting_js(
@@ -731,7 +993,7 @@ async fn drive(r: &mut Run) {
         .until(
             &Run::setting_js(
                 "host.keepalive_s",
-                "return (row.querySelector('.field-err')?.textContent ?? '') === 'At least 1 s.';",
+                "return (row.querySelector('.prow-err')?.textContent ?? '') === 'At least 1 s.';",
             ),
             5,
         )
@@ -748,7 +1010,7 @@ async fn drive(r: &mut Run) {
         .until(
             &Run::setting_js(
                 "voice.send_queue_s",
-                "return (row.querySelector('.field-err')?.textContent ?? '') \
+                "return (row.querySelector('.prow-err')?.textContent ?? '') \
                  .startsWith('Outgoing audio buffer: must be at least 15 (seconds: “Connect timeout”');",
             ),
             5,
@@ -880,6 +1142,7 @@ async fn drive(r: &mut Run) {
     sleep(300).await;
     r.shot("settings-top").await;
     overlay_position(r).await;
+    language(r).await;
 
     personality::drive(r).await;
 
@@ -911,6 +1174,127 @@ async fn drive(r: &mut Run) {
     r.ok("its own route is", v["tools"] == "status 200", &v["tools"]);
 }
 
+/// `ui.language` (`crate::i18n`): German picked in its select is in the file and the page reads in
+/// German at once, the rail included; English picked again reads in English.
+async fn language(r: &mut Run) {
+    r.js("document.querySelector('.settings')?.parentElement?.scrollTo(0, 0); 'done'")
+        .await;
+    let rail = "[...document.querySelectorAll('.rail-item')].map(b => b.textContent).join(',')";
+    let pick = |word: &str| {
+        Run::setting_js(
+            "ui.language",
+            &format!(
+                "const s = row.querySelector('select'); if (!s) return 'no select'; \
+                 s.value = '{word}'; s.dispatchEvent(new Event('change', {{bubbles: true}})); \
+                 return [...s.options].filter(o => !o.hidden).map(o => o.textContent.trim()).join(',');"
+            ),
+        )
+    };
+    let names = r.js(&pick("de")).await;
+    let wrote = r.file_has("language = \"de\"", 5).await;
+    let german = r
+        .until(
+            &format!("({rail}) === 'Allgemein,Werkzeuge,Desktop,Persönlichkeit'"),
+            5,
+        )
+        .await;
+    r.ok(
+        "German is picked by its name, written, and the page reads in German at once",
+        names == "English,Deutsch (German),Français (French),Español (Spanish)" && wrote && german,
+        &names,
+    );
+    // Set, the select lists the languages only, each by its own name and the page's: no "not set"
+    // (GTK's popup shows hidden options).
+    let only = r
+        .until(
+            &Run::setting_js(
+                "ui.language",
+                "return [...row.querySelectorAll('option')].map(o => o.textContent.trim()).join(',') \
+                 === 'English (Englisch),Deutsch,Français (Französisch),Español (Spanisch)';",
+            ),
+            5,
+        )
+        .await;
+    let title = r.until("document.title === 'Kai Einstellungen'", 5).await;
+    r.ok("the window's title follows the language", title, "");
+    r.ok(
+        "a set language's select lists the languages only, in their own and the page's words",
+        only,
+        "",
+    );
+    // The page built again in German keeps open what was open ("Voice", opened above).
+    let kept = r
+        .js("[...document.querySelectorAll('.settings > .sec')].filter(s => !s.classList.contains('closed')).map(s => s.querySelector('.sec-title').textContent).join(',')")
+        .await;
+    r.ok(
+        "a language change keeps the open sections open",
+        kept.split(',').any(|t| t == "Stimme"),
+        &kept,
+    );
+    sleep(300).await;
+    r.shot("settings-german").await;
+    // The Tools page in German: the legend's words as the selects show them, a group by its name.
+    r.page("Werkzeuge").await;
+    let tools_de = r
+        .js("(() => { const b = document.querySelector('.tools-legend li b')?.textContent; \
+             const h = [...document.querySelectorAll('.sec-toggle')].find(b => b.textContent.includes('Starten')); \
+             if (h) { h.click(); h.scrollIntoView(); } \
+             return b + ' / ' + (h ? 'Starten' : 'no group'); })()")
+        .await;
+    sleep(300).await;
+    r.ok(
+        "the Tools page reads in German",
+        tools_de == "Kais eigener Schlüssel / Starten",
+        &tools_de,
+    );
+    r.shot("tools-german").await;
+    // The Desktop page in German: Kai's order, the plain names and their lines.
+    r.page("Desktop").await;
+    let first = r
+        .js("(() => { const c = document.querySelector('.provider-row .prow-text'); \
+             return c ? c.querySelector('.tool-name').textContent + ' / ' + c.querySelector('.tool-desc').textContent : 'no row'; })()")
+        .await;
+    r.ok(
+        "the Desktop page reads in German, windows first",
+        first == "Fenster / Fenster auflisten, wechseln, verschieben, anordnen und schließen.",
+        &first,
+    );
+    r.shot("desktop-german").await;
+    r.page("Allgemein").await;
+    // French and Spanish: written, and the page reads in them at once.
+    for (word, names, shot) in [
+        (
+            "fr",
+            "Général,Outils,Bureau,Personnalité",
+            "settings-french",
+        ),
+        (
+            "es",
+            "General,Herramientas,Escritorio,Personalidad",
+            "settings-spanish",
+        ),
+    ] {
+        r.js(&pick(word)).await;
+        let wrote = r.file_has(&format!("language = \"{word}\""), 5).await;
+        let reads = r.until(&format!("({rail}) === '{names}'"), 5).await;
+        r.ok(
+            &format!("{word} is written and the page reads in it"),
+            wrote && reads,
+            names,
+        );
+        sleep(300).await;
+        r.shot(shot).await;
+    }
+    r.js(&pick("en")).await;
+    let english = r
+        .until(
+            &format!("({rail}) === 'General,Tools,Desktop,Personality'"),
+            5,
+        )
+        .await;
+    r.ok("English picked again reads in English", english, "");
+}
+
 /// A fixed-word setting is a select of the words Kai's core sent, under its table's heading: the
 /// weather overlay's position picked there is in the file and loads as that anchor.
 async fn overlay_position(r: &mut Run) {
@@ -919,7 +1303,7 @@ async fn overlay_position(r: &mut Run) {
         .js(&Run::setting_js(
             key,
             "const s = row.querySelector('select'); if (!s) return 'no select'; \
-             const head = row.closest('.subsec')?.querySelector('.subsec-head')?.textContent; \
+             const head = row.closest('.subsec')?.querySelector('.pref-head h2')?.textContent; \
              const words = [...s.options].map(o => o.value).join(','); \
              const names = [...s.options].map(o => o.textContent).join(','); \
              return `${head} ${s.value} ${words} ${names}`;",
@@ -942,7 +1326,7 @@ async fn overlay_position(r: &mut Run) {
         .js(&Run::setting_js(
             "overlay.weather.width",
             "return (row.querySelector('select') ? 'select' : row.querySelector('input')?.inputMode) \
-             + ' ' + row.querySelector('.unit')?.textContent;",
+             + ' ' + row.querySelector('.spin-unit')?.textContent;",
         ))
         .await;
     r.ok(
@@ -1016,9 +1400,12 @@ fn readme_window_nested() {
             failed: 0,
             lmgw,
         };
+        r.until("document.querySelector('.settings .sec') !== null", 40)
+            .await;
+        r.page("Tools").await;
         let up = r
             .until(
-                "document.querySelectorAll('table.tools tbody tr').length > 20",
+                "document.querySelectorAll('.boxed .tool-row').length > 20",
                 40,
             )
             .await;

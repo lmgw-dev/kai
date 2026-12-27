@@ -17,6 +17,11 @@ pb_self=${2:?usage: source scripts/private-bus.sh <dir> <script> [args…]}
 shift 2
 
 if [[ -z ${KAI_PRIVATE_BUS:-} ]]; then
+  if ! command -v gnome-keyring-daemon >/dev/null; then
+    echo "FAIL: gnome-keyring-daemon is not installed (package gnome-keyring): the private bus's" \
+      "Secret Service needs it" >&2
+    exit 1
+  fi
   rm -rf "$pb_dir"
   mkdir -p "$pb_dir/rt" "$pb_dir/data"
   chmod 700 "$pb_dir/rt"

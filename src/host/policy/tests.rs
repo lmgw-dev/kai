@@ -611,3 +611,30 @@ fn the_meta_reads_as_lmgw_stamps_it() {
     );
     assert_eq!(m.timeout_ms, None, "absent is no deadline");
 }
+
+/// The confirmation's "always allow" box: for the contract's ordinary tools, never for K24's
+/// confirmed-by-default tools, a routine's tool or K30's configuration tools.
+#[test]
+fn always_allow_is_not_offered_for_what_one_tick_must_not_widen() {
+    let spec = |name: &str| {
+        kai_desktop::contract::find(name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .1
+    };
+    for name in ["app_launch", "open", "window_close", "volume_set", "notify"] {
+        assert!(always_allowable(spec(name)), "{name}");
+    }
+    for name in ["run_command", "ui_press", "type_text", "key_press"] {
+        assert!(!always_allowable(spec(name)), "{name} (K24)");
+    }
+    for name in ["tool_state_set", "config_set"] {
+        assert!(!always_allowable(spec(name)), "{name} (K30)");
+    }
+    // A routine's tool: not in the contract, confirmed for every caller.
+    let routine = ToolSpec {
+        name: "tidy",
+        ask: Ask::Always,
+        ..ToolSpec::CHANGE
+    };
+    assert!(!always_allowable(&routine));
+}

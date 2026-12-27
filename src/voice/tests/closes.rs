@@ -22,7 +22,7 @@ pub(super) fn next_thread(r: &super::Rig, id: i64) {
     r.mock.with(|s| {
         s.thread = ThreadRef {
             id,
-            title: "New chat".into(),
+            title: "New conversation".into(),
         };
         s.rolled_over = true;
     });
@@ -241,7 +241,7 @@ async fn a_4004_close_asks_current_again_and_listening_binds_it() {
         .until(|m| {
             m.voice.on
                 && m.voice.shown == VoiceShown::Quiet
-                && m.voice.thread.as_deref() == Some("New chat")
+                && m.voice.thread.as_deref() == Some("New conversation")
         })
         .await;
     assert!(connected(&m), "{:?}", m.pairing);
@@ -287,7 +287,7 @@ async fn a_4004_close_of_a_press_session_remembers_the_folders_thread() {
     next_thread(&r, 900);
     r.mock.out_of_reach_socket();
     let m = r
-        .until(|m| m.voice.thread.as_deref() == Some("New chat"))
+        .until(|m| m.voice.thread.as_deref() == Some("New conversation"))
         .await;
     assert!(!m.voice.on && connected(&m));
     assert_eq!(calls(&r), asked + 1);

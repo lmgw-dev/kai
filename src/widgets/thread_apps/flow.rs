@@ -451,7 +451,9 @@ impl Flow {
         let origin = call.origin.clone();
         let why = match (approve, by) {
             (false, Some(by)) => format!("the call was declined by {by}"),
-            (false, None) => "the call never runs (its reply was edited or deleted)".to_owned(),
+            (false, None) => {
+                "the call never runs (its reply was edited, deleted or set aside)".to_owned()
+            }
             (true, by) => format!(
                 "the call was approved by {}; it runs in that client's turn, whose result Kai \
                  does not see",

@@ -346,9 +346,9 @@ async fn lmgw_conversation_live() {
     ));
     assert_eq!(remembered(), Some(folder));
     assert!(rolled);
-    assert_eq!(view.title, "Kai: New chat");
+    assert_eq!(view.title, "Kai: New conversation");
     assert!(view.menu.contains(&MenuEntry::Continue {
-        title: "New chat".into()
+        title: "New conversation".into()
     }));
     assert!(view.menu.contains(&MenuEntry::OpenInLmgw));
     assert!(!view.notes.iter().any(|n| n.contains("voice waits")));

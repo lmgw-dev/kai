@@ -24,10 +24,13 @@
 //!
 //! **Look.** The kit's tokens (`kit.css`) and `ui/assets/window.css`, in the desktop's own fonts;
 //! the view is zoomed to the default interface scale ([`UI_SCALE`], Ctrl+plus, Ctrl+minus and
-//! Ctrl+0 change it while the window is open). No header bar: GTK draws no title bar of its own, so
-//! KWin's frame is the window's.
+//! Ctrl+0 change it while the window is open). The desktop draws no frame: the page carries the
+//! window's bar and its buttons, and GTK's client-side decorations around a hidden title bar give
+//! the window its radius, its shadow and the band the edges resize in ([`dress`]). The corners
+//! themselves are the page's, since WebKitGTK paints past any clip the shell sets on the view;
+//! [`tell_state`] hands the page the states it squares them in (maximized, fullscreen, tiled).
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gtk::prelude::*;
@@ -40,7 +43,7 @@ use webkit2gtk::{
     WebView, WebViewExt,
 };
 
-use self::route::{Answer, HOST, Incoming, Routed, SCHEME};
+use self::route::{Answer, HOST, Incoming, Routed, SCHEME, WindowAction};
 use crate::core::Command;
 
 pub mod assets;
@@ -60,6 +63,22 @@ pub const UI_SCALE: f64 = 1.25;
 const MIN_SCALE: f64 = 0.5;
 const MAX_SCALE: f64 = 3.0;
 const SCALE_STEP: f64 = 0.1;
+
+/// The style class the frame's rules are scoped to, so Kai's other GTK windows (a file dialog)
+/// keep the theme's own.
+const CSD_CLASS: &str = "kai-csd";
+
+/// The window's corners in the page's own pixels: the kit's `--r-win`, which the page clips itself
+/// to (`ui/assets/window.css`). WebKitGTK paints its frames past any clip the shell sets on the
+/// view, so the rounding has to be the page's; the frame's radius only follows it, in device
+/// pixels, which is this times the view's zoom.
+const WIN_RADIUS: f64 = 14.0;
+
+/// How far outside the drawn edge a drag resizes the window, in px. GTK 3 makes the resize edges
+/// as deep as the decoration's margin and grows the window's input region by it, so the margin is
+/// the band; 10 px is KWin's invisible border around a Breeze-decorated window (lmgw measured it
+/// for its own frame, `src-tauri/src/window_chrome/linux.rs`).
+const RESIZE_BAND: u32 = 10;
 
 /// The window's size in logical pixels, before the zoom, on a screen big enough.
 const SIZE: (i32, i32) = (1100, 760);
@@ -114,7 +133,10 @@ impl SettingsWindow {
     pub fn open(cmds: mpsc::UnboundedSender<Command>, on_closed: impl Fn() + 'static) -> Self {
         // Its own context per window (K1): a dropped ephemeral context takes its processes along.
         let context = WebContext::new_ephemeral();
-        serve(&context, cmds);
+        // The window the page's own buttons act on; filled once it exists, below. The scheme is
+        // served before the window is built, and both live on this thread.
+        let acts_on: Rc<RefCell<Option<gtk::Window>>> = Rc::new(RefCell::new(None));
+        serve(&context, cmds, acts_on.clone());
         let view = WebView::with_context(&context);
         if let Some(s) = WebViewExt::settings(&view) {
             s.set_enable_developer_extras(false);
@@ -126,13 +148,44 @@ impl SettingsWindow {
             s.set_enable_back_forward_navigation_gestures(false);
             s.set_javascript_can_open_windows_automatically(false);
         }
-        // The page's own palette behind it until it paints, so the window does not flash white.
-        view.set_background_color(&gdk::RGBA::new(0.086, 0.098, 0.110, 1.0));
+        // Clear behind the page: what it leaves transparent outside its rounded corners is the
+        // window's own background, which `dress` makes transparent too, so the frame's shadow and
+        // hairline show there instead of a square of the page's grey.
+        view.set_background_color(&gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
         view.set_zoom_level(UI_SCALE);
         guard(&view);
 
         let window = gtk::Window::new(gtk::WindowType::Toplevel);
-        window.set_title("Kai Settings");
+        // No frame of the desktop's: the page draws the bar and its buttons itself, as lmgw does
+        // (the owner's wish of 2026-11-23). An empty title bar widget is what puts GTK3 on
+        // client-side decorations, and only then does the compositor leave the frame to the app;
+        // `set_decorated(false)` alone leaves KWin drawing its own. Moving, maximizing by double
+        // click and resizing at the edges are handed to the compositor below.
+        // The widget stays hidden (`show_all` leaves it alone), so the header is 0 px high: the
+        // theme would give an empty one its own height.
+        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        bar.set_no_show_all(true);
+        bar.hide();
+        window.set_titlebar(Some(&bar));
+        let frame = gtk::CssProvider::new();
+        dress(&window, &frame, UI_SCALE);
+        {
+            let view = view.clone();
+            window.connect_window_state_event(move |_, ev| {
+                tell_state(&view, ev.new_window_state());
+                glib::Propagation::Proceed
+            });
+        }
+        window.set_title(crate::i18n::tr("Kai Settings"));
+        // The page names itself in its language, and again when `ui.language` changes there.
+        {
+            let window = window.clone();
+            view.connect_title_notify(move |view| {
+                if let Some(title) = view.title().filter(|t| !t.is_empty()) {
+                    window.set_title(&title);
+                }
+            });
+        }
         window.set_icon_name(Some(crate::APP_ID));
         let (w, h) = fit_size(workarea());
         window.set_default_size(w, h);
@@ -141,7 +194,9 @@ impl SettingsWindow {
         let scale = Rc::new(Cell::new(UI_SCALE));
         {
             let view = view.clone();
-            window.connect_key_press_event(move |_, ev| {
+            let scale = scale.clone();
+            let frame = frame.clone();
+            window.connect_key_press_event(move |window, ev| {
                 if !ev.state().contains(gdk::ModifierType::CONTROL_MASK) {
                     return glib::Propagation::Proceed;
                 }
@@ -162,19 +217,29 @@ impl SettingsWindow {
                 };
                 scale.set(next_scale(scale.get(), step));
                 view.set_zoom_level(scale.get());
+                // The page's corners are its own pixels, which the zoom scales; the frame's radius
+                // follows them.
+                restyle(&frame, scale.get());
+                window.queue_draw();
                 glib::Propagation::Stop
             });
         }
+        *acts_on.borrow_mut() = Some(window.clone());
+        drag_and_resize(&window, &view, &scale);
         let gone = Rc::new(Cell::new(false));
         window.connect_destroy(move |_| {
             if !gone.replace(true) {
                 on_closed();
             }
         });
-        // The view and the context live as long as the window: they are owned by its handlers.
+        // The view and the context live as long as the window: they are owned by its handlers. The
+        // frame's rules go off the screen with it, so a window opened again adds its own.
         let keep = (view.clone(), context);
         window.connect_destroy(move |_| {
             let _ = &keep;
+            if let Some(screen) = gdk::Screen::default() {
+                gtk::StyleContext::remove_provider_for_screen(&screen, &frame);
+            }
         });
         view.load_uri(&format!("{SCHEME}://{HOST}/"));
         window.show_all();
@@ -233,6 +298,90 @@ impl Drop for SettingsWindow {
     }
 }
 
+/// The window's own frame: GTK's client-side decorations around the hidden title bar, in lmgw's
+/// look. The rules are scoped to [`CSD_CLASS`], so nothing else of Kai's takes them.
+///
+/// The window's background is transparent, the view's is too, and the page clips itself to
+/// [`WIN_RADIUS`]: what GTK draws in the corners is the decoration's shadow and its hairline, not
+/// a square of the page. Maximized, fullscreen or tiled there is no radius, no shadow and no
+/// resize band, and the page squares its corners for the same states ([`tell_state`]).
+fn dress(window: &gtk::Window, provider: &gtk::CssProvider, zoom: f64) {
+    window.style_context().add_class(CSD_CLASS);
+    if let Some(screen) = gdk::Screen::default() {
+        gtk::StyleContext::add_provider_for_screen(
+            &screen,
+            provider,
+            gtk::STYLE_PROVIDER_PRIORITY_USER + 1,
+        );
+    }
+    restyle(provider, zoom);
+}
+
+/// Writes the frame's rules for the radius the page draws at this zoom.
+fn restyle(provider: &gtk::CssProvider, zoom: f64) {
+    if let Err(e) = provider.load_from_data(frame_css(WIN_RADIUS * zoom).as_bytes()) {
+        tracing::warn!("the window's frame was refused its CSS: {e}");
+    }
+}
+
+/// The frame's rules at a radius in device pixels.
+///
+/// The shadows are lmgw's, which measured them against GTK's own blur (`window_chrome/linux.rs`):
+/// the unfocused list keeps the focused one's widest layer, transparent, so both reach equally far
+/// and a focus change never resizes the surface — GTK sizes the window's surface by the shadow's
+/// extents, and the page would lay itself out again at every step of the transition.
+fn frame_css(radius: f64) -> String {
+    const ACTIVE: &str = "0 0 0 1px rgba(0,0,0,0.75), 0 18px 30px rgba(0,0,0,0.55), \
+                          0 4px 7px rgba(0,0,0,0.35)";
+    const BACKDROP: &str = "0 0 0 1px rgba(0,0,0,0.6), 0 18px 30px transparent, \
+                            0 10px 18px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.25)";
+    const HAIRLINE: &str = "0 0 0 1px rgba(0,0,0,0.75)";
+    let w = format!("window.{CSD_CLASS}");
+    format!(
+        "{w}, {w}.background {{ background-color: transparent; background-image: none; }}\n\
+         {w} decoration {{ border-radius: {radius}px; border: none; padding: 0; \
+         margin: {RESIZE_BAND}px; box-shadow: {ACTIVE}; }}\n\
+         {w}:backdrop decoration {{ box-shadow: {BACKDROP}; }}\n\
+         {w}.tiled decoration, {w}.tiled-top decoration, {w}.tiled-right decoration, \
+         {w}.tiled-bottom decoration, {w}.tiled-left decoration {{ border-radius: 0; \
+         box-shadow: {HAIRLINE}; }}\n\
+         {w}.tiled-top decoration {{ margin-top: 0; }}\n\
+         {w}.tiled-right decoration {{ margin-right: 0; }}\n\
+         {w}.tiled-bottom decoration {{ margin-bottom: 0; }}\n\
+         {w}.tiled-left decoration {{ margin-left: 0; }}\n\
+         {w}.tiled:not(.tiled-top):not(.tiled-right):not(.tiled-bottom):not(.tiled-left) \
+         decoration {{ margin: 0; }}\n\
+         {w}.maximized decoration, {w}.fullscreen decoration {{ border-radius: 0; \
+         box-shadow: none; margin: 0; }}\n"
+    )
+}
+
+/// The states KWin tiles a window in: a quick tile sets the edges it put against the screen's,
+/// and a compositor that names none of them sets `TILED` alone.
+const TILED: gdk::WindowState = gdk::WindowState::TILED
+    .union(gdk::WindowState::TOP_TILED)
+    .union(gdk::WindowState::RIGHT_TILED)
+    .union(gdk::WindowState::BOTTOM_TILED)
+    .union(gdk::WindowState::LEFT_TILED);
+
+/// Hands the page the window's state as classes on its document, so it squares its corners where
+/// the frame has none (`ui/assets/window.css`). A page that is still loading starts square-less
+/// and hears at the next change; the window opens in none of these states.
+fn tell_state(view: &WebView, state: gdk::WindowState) {
+    let js = format!(
+        "{{ const c = document.documentElement.classList; \
+         c.toggle('maximized', {}); c.toggle('fullscreen', {}); c.toggle('tiled', {}); }}",
+        state.contains(gdk::WindowState::MAXIMIZED),
+        state.contains(gdk::WindowState::FULLSCREEN),
+        state.intersects(TILED),
+    );
+    view.evaluate_javascript(&js, None, None, None::<&gio::Cancellable>, |r| {
+        if let Err(e) = r {
+            tracing::debug!("the settings page did not take the window's state: {e}");
+        }
+    });
+}
+
 /// The view may show `kai://settings/` and nothing else: no other navigation, no window, no
 /// permission, no WebKit menu (Reload, Back, Inspect).
 fn guard(view: &WebView) {
@@ -280,22 +429,88 @@ fn guard(view: &WebView) {
 }
 
 /// `kai://settings/…` for this window's context.
-fn serve(context: &WebContext, cmds: mpsc::UnboundedSender<Command>) {
+/// Moving and resizing a window the desktop draws no frame for: a press in the page's bar moves
+/// it, a double click there maximizes or restores it, and a press at an edge resizes it. The
+/// buttons' own end of the bar is left to them. Plasma's Meta+drag works as it always does.
+fn drag_and_resize(window: &gtk::Window, view: &WebView, scale: &Rc<Cell<f64>>) {
+    /// The height of the page's bar, in the page's own pixels (`ui/assets/window.css`, `.wbar`).
+    const BAR_H: f64 = 40.0;
+    /// What the window buttons take at the bar's end, in the page's pixels.
+    const BUTTONS_W: f64 = 130.0;
+    /// How near an edge a press resizes instead of moving.
+    const EDGE: f64 = 6.0;
+    let window = window.clone();
+    let scale = scale.clone();
+    view.add_events(gdk::EventMask::BUTTON_PRESS_MASK);
+    view.connect_button_press_event(move |view, ev| {
+        if ev.button() != gdk::ffi::GDK_BUTTON_PRIMARY as u32 {
+            return glib::Propagation::Proceed;
+        }
+        let (x, y) = ev.position();
+        let (root_x, root_y) = ev.root();
+        let (w, h) = (
+            f64::from(view.allocated_width()),
+            f64::from(view.allocated_height()),
+        );
+        let near = |a: f64, b: f64| (a - b).abs() < EDGE;
+        let edge = match (x < EDGE, near(x, w), y < EDGE, near(y, h)) {
+            (true, _, true, _) => Some(gdk::WindowEdge::NorthWest),
+            (_, true, true, _) => Some(gdk::WindowEdge::NorthEast),
+            (true, _, _, true) => Some(gdk::WindowEdge::SouthWest),
+            (_, true, _, true) => Some(gdk::WindowEdge::SouthEast),
+            (true, ..) => Some(gdk::WindowEdge::West),
+            (_, true, ..) => Some(gdk::WindowEdge::East),
+            (_, _, true, _) => Some(gdk::WindowEdge::North),
+            (.., true) => Some(gdk::WindowEdge::South),
+            _ => None,
+        };
+        if let Some(edge) = edge.filter(|_| window.is_resizable() && !window.is_maximized()) {
+            window.begin_resize_drag(edge, 1, root_x as i32, root_y as i32, ev.time());
+            return glib::Propagation::Stop;
+        }
+        // The bar: the page's own, so its measures are the page's, zoomed as the view is.
+        let zoom = scale.get();
+        if y > BAR_H * zoom || x > w - BUTTONS_W * zoom {
+            return glib::Propagation::Proceed;
+        }
+        if ev.event_type() == gdk::EventType::DoubleButtonPress {
+            if window.is_maximized() {
+                window.unmaximize();
+            } else {
+                window.maximize();
+            }
+        } else {
+            window.begin_move_drag(1, root_x as i32, root_y as i32, ev.time());
+        }
+        glib::Propagation::Stop
+    });
+}
+
+fn serve(
+    context: &WebContext,
+    cmds: mpsc::UnboundedSender<Command>,
+    acts_on: Rc<RefCell<Option<gtk::Window>>>,
+) {
     if let Some(sm) = context.security_manager() {
         sm.register_uri_scheme_as_secure(SCHEME);
         sm.register_uri_scheme_as_cors_enabled(SCHEME);
     }
     context.register_uri_scheme(SCHEME, move |request| {
         let cmds = cmds.clone();
+        let acts_on = acts_on.clone();
         let request = request.clone();
         glib::MainContext::default().spawn_local(async move {
-            let answer = handle(&request, &cmds).await;
+            let answer = handle(&request, &cmds, &acts_on).await;
             finish(&request, &answer);
         });
     });
 }
 
-async fn handle(request: &URISchemeRequest, cmds: &mpsc::UnboundedSender<Command>) -> Answer {
+async fn handle(
+    request: &URISchemeRequest,
+    cmds: &mpsc::UnboundedSender<Command>,
+    acts_on: &Rc<RefCell<Option<gtk::Window>>>,
+) -> Answer {
     let uri = request.uri().map(|u| u.to_string()).unwrap_or_default();
     let method = request
         .http_method()
@@ -416,6 +631,19 @@ async fn handle(request: &URISchemeRequest, cmds: &mpsc::UnboundedSender<Command
                 return Answer::refused(503, "Kai is quitting");
             }
             Answer::json(&serde_json::json!({ "restarting": true }))
+        }
+        Routed::Window(action) => {
+            let Some(window) = acts_on.borrow().clone() else {
+                return Answer::refused(503, "the window is not up yet");
+            };
+            match action {
+                WindowAction::Minimize => window.iconify(),
+                WindowAction::ToggleMaximize if window.is_maximized() => window.unmaximize(),
+                WindowAction::ToggleMaximize => window.maximize(),
+                // As the desktop's close button does: the window goes, Kai stays.
+                WindowAction::Close => window.close(),
+            }
+            Answer::json(&serde_json::json!({ "done": true }))
         }
         Routed::Proxy(forward) => {
             use crate::lmgw_link::proxy::Proxied;

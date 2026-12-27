@@ -577,6 +577,7 @@ fn every_enum_key_has_its_words_and_set_takes_each() {
         "overlay.text.position",
         "overlay.weather.position",
         "ring.anchor",
+        "ui.language",
         "voice.mode",
     ];
     let desktop: Vec<String> = Capability::ALL

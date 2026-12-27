@@ -167,3 +167,22 @@ pub async fn restart() -> Result<(), String> {
         Err(failure(status, &response.text().await.unwrap_or_default()))
     }
 }
+
+/// `POST /api/window/<what>`: the window's own buttons. The window carries no frame of the
+/// desktop's, so minimizing, maximizing and closing are the page's to ask for (`minimize`,
+/// `maximize`, `close`).
+pub async fn window(what: &str) -> Result<(), String> {
+    let response = Request::post(&format!("/api/window/{what}"))
+        .header("Content-Type", "text/plain")
+        .body("")
+        .map_err(|e| e.to_string())?
+        .send()
+        .await
+        .map_err(|e| format!("Kai did not answer: {e}"))?;
+    let status = response.status();
+    if status == 200 {
+        Ok(())
+    } else {
+        Err(failure(status, &response.text().await.unwrap_or_default()))
+    }
+}

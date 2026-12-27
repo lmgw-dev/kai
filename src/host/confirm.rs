@@ -21,6 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tokio::sync::oneshot;
 
+use crate::i18n::{tr, trf};
 use crate::ui::UiCmd;
 
 /// What the dialog shows, and where its answer goes (`true`: Allow). Its `Debug` leaves the
@@ -125,14 +126,14 @@ pub struct DialogText {
 
 pub fn dialog_text(req: &ConfirmRequest) -> DialogText {
     DialogText {
-        heading: format!("Let {} run {}?", req.caller, req.tool),
+        heading: trf("Let {} run {}?", &[tr(&req.caller), &req.tool]),
         description: req.description.clone(),
         warning: req
             .destructive
-            .then(|| "It cannot simply be undone (the tool is marked destructive).".to_owned()),
+            .then(|| tr("It cannot simply be undone (the tool is marked destructive).").to_owned()),
         notes: req.notes.clone(),
         args: if req.lines.is_empty() {
-            vec!["No arguments.".into()]
+            vec![tr("No arguments.").into()]
         } else {
             req.lines.clone()
         },
@@ -369,9 +370,9 @@ pub fn quoted(s: &str) -> String {
 /// The time-left line: "38 s left (lmgw stops waiting then)", or none without a deadline.
 pub fn time_left(deadline: Option<std::time::Instant>, now: std::time::Instant) -> Option<String> {
     let left = deadline?.saturating_duration_since(now);
-    Some(format!(
+    Some(trf(
         "{} s left (lmgw stops waiting then)",
-        left.as_secs_f64().ceil() as u64
+        &[&(left.as_secs_f64().ceil() as u64).to_string()],
     ))
 }
 

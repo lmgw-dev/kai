@@ -45,7 +45,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
-use lmgw_update::{Feed, FeedAuth, RpmArtifact, UpdateInfo, is_newer};
+use lmgw_update::{Artifact, Feed, FeedAuth, UpdateInfo, is_newer};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 
@@ -215,7 +215,7 @@ pub fn feed_from_env() -> Option<Resolved> {
 /// The RPM a manifest names, vetted before anything is downloaded: its sha256 is 64 hex digits (so
 /// `lmgw-update`, which skips the check for an empty one, always checks it) and its URL is https.
 /// `loopback_http`: an http URL to a loopback host passes too (the tests' local server only).
-pub fn vet_rpm(rpm: &RpmArtifact, loopback_http: bool) -> Result<(), String> {
+pub fn vet_rpm(rpm: &Artifact, loopback_http: bool) -> Result<(), String> {
     let sha = rpm.sha256.trim();
     if sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(if sha.is_empty() {
@@ -263,7 +263,7 @@ pub trait Updates: Send + Sync + 'static {
     /// The RPM to `dest`, sha256-checked.
     fn download(
         &self,
-        rpm: &RpmArtifact,
+        rpm: &Artifact,
         dest: &Path,
     ) -> impl Future<Output = Result<(), String>> + Send;
     /// `pkexec dnf install -y <rpm>`; blocks until dnf is done (the password prompt included).
@@ -413,9 +413,9 @@ impl Updates for FeedUpdates {
         Ok(found)
     }
 
-    async fn download(&self, rpm: &RpmArtifact, dest: &Path) -> Result<(), String> {
+    async fn download(&self, rpm: &Artifact, dest: &Path) -> Result<(), String> {
         vet_rpm(rpm, LOOPBACK_HTTP)?;
-        lmgw_update::download_rpm(&self.http, &self.feed, rpm, dest)
+        lmgw_update::download(&self.http, &self.feed, rpm, dest)
             .await
             .map_err(|e| self.explain(e))
     }
@@ -517,7 +517,7 @@ enum Stage {
     Idle,
     /// The notification with Install and Later shows `info`.
     Offered {
-        info: UpdateInfo,
+        info: Box<UpdateInfo>,
         note: Shown,
     },
     /// The download and the install (its password prompt included) run.
@@ -760,7 +760,10 @@ impl<U: Updates, D: Desk> Updater<U, D> {
             .say(place, "Kai update available", body, &[INSTALL, LATER])
             .await
         {
-            self.stage = Stage::Offered { info, note };
+            self.stage = Stage::Offered {
+                info: Box::new(info),
+                note,
+            };
         }
     }
 
@@ -804,7 +807,7 @@ impl<U: Updates, D: Desk> Updater<U, D> {
         }
         match &self.stage {
             Stage::Offered { info, note } if action.of(note) => {
-                let info = info.clone();
+                let info = (**info).clone();
                 match action.key.as_str() {
                     k if k == INSTALL.0 => return self.install(info).await,
                     k if k == LATER.0 => {

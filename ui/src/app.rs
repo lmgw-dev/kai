@@ -1,14 +1,16 @@
-//! The page: a rail (Tools, Desktop, Settings, Personality) and one page at a time. Every control
-//! sends one operation (`api::apply`) the moment it changes and shows Kai's answer beside it:
-//! applied, saved until the next start, or the loader's refusal in words. Settings is
-//! `crate::settings_page`; Personality is lmgw's profile editor (`crate::personality`); leaving it
-//! with unsaved edits asks first.
+//! The page: a rail (General, Tools, Desktop, Personality) and one page at a time, General first.
+//! General is `crate::settings_page`: every setting in the words of Kai's settings catalog, each
+//! help line behind its ⓘ. Every control sends one operation (`api::apply`) the moment it changes
+//! and shows Kai's answer beside it: saved, waiting for a restart, or the loader's refusal in
+//! words. Personality is lmgw's profile editor (`crate::personality`); leaving it with unsaved
+//! edits asks first. The page reads in `ui.language` (`crate::i18n`).
 
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use lmgw_ui_kit::widgets::{Modal, ModalFooter, Section};
+use lmgw_ui_kit::widgets::{Ico, Icon, Modal, ModalFooter, Section};
 
 use crate::api;
+use crate::i18n::{self, t, tf};
 use crate::model;
 use crate::personality::PersonalityPage;
 use crate::settings_page::SettingsPage;
@@ -23,7 +25,36 @@ pub(crate) struct Ctx {
     waiting: RwSignal<Vec<model::Waiting>>,
     /// The microphones, speakers and screens Kai lists, read once for the pickers.
     pub(crate) devices: RwSignal<Option<wire::Devices>>,
+    /// The explanation open now ([`InfoButton`]'s number): one at a time, closed by a click
+    /// elsewhere or Esc.
+    info: RwSignal<Option<u32>>,
+    /// What the owner unfolded (a section, its Advanced part, a tool group), by a name that says
+    /// where: kept above the page, so building it again in another language (`ui.language`) or
+    /// coming back to it leaves open what was open. Only the owner's click folds a section.
+    opened: StoredValue<std::collections::HashSet<String>>,
 }
+
+/// An open state that [`Ctx::opened`] remembers under `id`: `default` the first time, what the
+/// owner left it at since.
+pub(crate) fn remembered(ctx: Ctx, id: String, default: bool) -> RwSignal<bool> {
+    let open = RwSignal::new(
+        ctx.opened
+            .with_value(|o| o.contains(&id) || default && !o.contains(&format!("-{id}"))),
+    );
+    Effect::new(move |_| {
+        let now = open.get();
+        ctx.opened.update_value(|o| {
+            o.remove(&id);
+            o.remove(&format!("-{id}"));
+            // A default-open section the owner folded is remembered folded.
+            o.insert(if now { id.clone() } else { format!("-{id}") });
+        });
+    });
+    open
+}
+
+/// The next [`InfoButton`]'s number.
+static NEXT_INFO: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
 /// What a control says about its last operation.
 #[derive(Clone, PartialEq)]
@@ -102,9 +133,10 @@ pub(crate) fn NoteView(#[prop(into)] note: Signal<Option<Note>>) -> impl IntoVie
 
 #[derive(Clone, Copy, PartialEq)]
 enum Page {
+    /// The basic settings and, folded, every other: where a first look starts.
+    General,
     Tools,
     Desktop,
-    Settings,
     Personality,
 }
 
@@ -115,8 +147,30 @@ pub fn App() -> impl IntoView {
         tools: RwSignal::new(Vec::new()),
         waiting: RwSignal::new(Vec::new()),
         devices: RwSignal::new(None),
+        info: RwSignal::new(None),
+        opened: StoredValue::new(std::collections::HashSet::new()),
     };
     provide_context(ctx);
+    // An open explanation closes on a click outside any ⓘ and its window, and on Esc; the page
+    // lives as long as the window, so the two listeners do too.
+    let _ = window_event_listener(leptos::ev::click, move |ev| {
+        if ctx.info.get_untracked().is_none() {
+            return;
+        }
+        let inside = ev
+            .target()
+            .and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::Element>(t).ok())
+            .and_then(|e| e.closest(".info-wrap").ok().flatten())
+            .is_some();
+        if !inside {
+            ctx.info.set(None);
+        }
+    });
+    let _ = window_event_listener(leptos::ev::keydown, move |ev| {
+        if ev.key() == "Escape" && ctx.info.get_untracked().is_some() {
+            ctx.info.set(None);
+        }
+    });
     spawn_local(async move {
         // The pickers' lists; without them a picker offers only its unset choice and the current
         // value.
@@ -138,7 +192,9 @@ pub fn App() -> impl IntoView {
     let changed = window_event_listener_untyped(wire::NOTICES_EVENT, move |_| read_notices());
     on_cleanup(move || changed.remove());
     read_notices();
-    let page = RwSignal::new(Page::Tools);
+    // The window opens on General: for a newcomer the language, the microphone and talking are
+    // the natural start, not the 62 tools (the owner's wish of 2026-10-19).
+    let page = RwSignal::new(Page::General);
     let loaded = RwSignal::new(false);
     let load_error = RwSignal::new(None::<String>);
     spawn_local(async move {
@@ -151,7 +207,9 @@ pub fn App() -> impl IntoView {
                 loaded.set(true);
             }
             (Err(e), _) | (_, Err(e)) => load_error.set(Some(e)),
-            _ => load_error.set(Some("Kai's answer to the list was not a list".to_owned())),
+            _ => load_error.set(Some(
+                t("Kai's answer to the list was not a list").to_owned(),
+            )),
         }
     });
     // The profile editor's unsaved edits: the rail asks before it leaves the page.
@@ -176,56 +234,76 @@ pub fn App() -> impl IntoView {
         }
         asking.set(false);
     };
-    let nav = move |p: Page, label: &'static str| {
+    // A page in the rail, with its symbol before its name, as lmgw's navigation reads.
+    let nav = move |p: Page, label: &'static str, ico: Ico| {
         view! {
             <button class="rail-item" class:active=move || page.get() == p
-                on:click=move |_| go(p)>{label}</button>
+                on:click=move |_| go(p)>
+                <Icon ico=ico/>
+                <span>{t(label)}</span>
+            </button>
         }
     };
-    view! {
+    // The page is built again when `ui.language` changes: each text is read once, as it is shown
+    // (`crate::i18n`). The page shown, the entries and the editor's state are held above it.
+    let language = Memo::new(move |_| ctx.entries.with(|e| model::language(e)));
+    move || {
+        i18n::set(&language.get());
+        // The window's title follows the page's (`settings::window` reads it from the view).
+        document().set_title(t("Kai Settings"));
+        view! {
         <div class="app density-dense">
             <nav class="rail" aria-label="Sections">
                 <div class="rail-head">"Kai"</div>
-                {nav(Page::Tools, "Tools")}
-                {nav(Page::Desktop, "Desktop")}
-                {nav(Page::Settings, "Settings")}
-                {nav(Page::Personality, "Personality")}
+                {nav(Page::General, "General", Ico::Sliders)}
+                {nav(Page::Tools, "Tools", Ico::Wrench)}
+                {nav(Page::Desktop, "Desktop", Ico::Panel)}
+                {nav(Page::Personality, "Personality", Ico::Palette)}
             </nav>
             <main class="content">
+                <WindowBar/>
                 {move || load_error.get().map(|e| view! {
                     <div class="banner err" role="alert">
-                        "Kai's settings could not be read: " {e}
+                        {t("Kai's settings could not be read: ")} {e}
                     </div>
                 })}
                 {move || notices.get().into_iter().map(|line| view! {
                     <div class="banner warn" role="status">{line}</div>
                 }).collect::<Vec<_>>()}
                 <Show when=move || loaded.get()>
-                    <div class="page-body">
-                        {move || match page.get() {
-                            Page::Tools => view! { <ToolsPage/> }.into_any(),
-                            Page::Desktop => view! { <DesktopPage/> }.into_any(),
-                            Page::Settings => view! { <SettingsPage/> }.into_any(),
-                            Page::Personality => view! { <PersonalityPage dirty=dirty/> }.into_any(),
-                        }}
+                    // lmgw's reading column (kit.css `.detail-flow`): one column of 660px, two in
+                    // a wide window. The editor of Personality keeps one, it lays itself out.
+                    <div class="page-body detail-scroll">
+                        <div class="detail-flow"
+                            class:one-col=move || page.get() == Page::Personality>
+                            {move || match page.get() {
+                                Page::Tools => view! { <ToolsPage/> }.into_any(),
+                                Page::Desktop => view! { <DesktopPage/> }.into_any(),
+                                Page::General => view! { <SettingsPage/> }.into_any(),
+                                Page::Personality => {
+                                    view! { <PersonalityPage dirty=dirty/> }.into_any()
+                                }
+                            }}
+                        </div>
                     </div>
                     <RestartFooter/>
                 </Show>
             </main>
-            <Modal open=asking title="Unsaved changes">
-                <p class="dirty-q">"The profile has unsaved changes. Leaving the page discards them."</p>
+            <Modal open=asking title=t("Unsaved changes")>
+                <p class="dirty-q">{t("The profile has unsaved changes. Leaving the page discards them.")}</p>
                 <ModalFooter>
                     <span class="foot-danger">
                         <button type="button" class="btn danger" on:click=discard_and_go>
-                            "Discard and leave"
+                            {t("Discard and leave")}
                         </button>
                     </span>
                     <button type="button" class="btn primary" on:click=move |_| asking.set(false)>
-                        "Stay"
+                        {t("Stay")}
                     </button>
                 </ModalFooter>
             </Modal>
         </div>
+        }
     }
 }
 
@@ -254,7 +332,7 @@ fn RestartFooter() -> impl IntoView {
                 {move || why.get().map(|e| view! { <span class="note err" role="alert">{e}</span> })}
                 <button type="button" class="btn sm" prop:disabled=move || restarting.get()
                     on:click=restart>
-                    {move || if restarting.get() { "Restarting…" } else { "Restart Kai now" }}
+                    {move || if restarting.get() { t("Restarting…") } else { t("Restart Kai now") }}
                 </button>
             </div>
         </Show>
@@ -265,13 +343,21 @@ fn RestartFooter() -> impl IntoView {
 pub(crate) fn PageHead(
     title: &'static str,
     sub: &'static str,
+    /// The page's symbol in the hero's tile; the rail shows the same one.
+    #[prop(optional)]
+    ico: Option<Ico>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
+    // lmgw's page head (kit.css `.detail-hero`): the symbol in an accent tile, the name, the
+    // sentence under it, and what the page offers below them.
     view! {
-        <header class="page-head">
-            <h1>{title}</h1>
-            <span class="sub">{sub}</span>
-            <div class="actions">{children.map(|c| c())}</div>
+        <header class="detail-hero">
+            <div class="glyph"><Icon ico=ico.unwrap_or(Ico::Sliders)/></div>
+            <div class="hero-text">
+                <h1>{title}</h1>
+                <div class="sub">{sub}</div>
+                {children.map(|c| view! { <div class="hero-actions">{c()}</div> })}
+            </div>
         </header>
     }
 }
@@ -321,23 +407,27 @@ fn ToolsPage() -> impl IntoView {
     let config_on = Memo::new(move |_| ctx.entries.with(|e| model::config_tools_on(e)));
     let config_note = RwSignal::new(None);
     view! {
-        <PageHead title="Tools" sub="What a caller may do on this desktop. By default Kai confirms; \"allow if trusted\" lets the owner and trusted callers pass and asks about every other (switching a routine on is always asked unless it is set to \"allow\")">
-            <input class="input search" type="search" placeholder="Filter tools"
+        <PageHead title=t("Tools") ico=Ico::Wrench sub=t("What Kai may do on this computer, and who may ask it to. The defaults are safe; change a tool only when it asks too often or should not run at all.")>
+            <input class="input search" type="search" placeholder=t("Filter tools")
                 prop:value=move || filter.get()
                 on:input=move |ev| filter.set(event_target_value(&ev))/>
         </PageHead>
-        <label class="check-line">
+        <ToolsLegend/>
+        <div class="check-line">
+        <label class="check-label">
             <input type="checkbox" prop:checked=move || config_on.get()
                 on:change=move |ev| run(ctx, Request::Set {
                     key: "policy.config_tools".into(),
                     value: event_target_checked(&ev).to_string(),
                 }, config_note)/>
-            <span>"Offer Kai's configuration tools"</span>
-            <span class="hint">
-                "You and Kai's own key may then read and change these settings by tool call."
-            </span>
-            <NoteView note=config_note/>
+            <span>{t("Offer Kai's configuration tools")}</span>
         </label>
+            <InfoButton>
+                <span class="info-line">{t("(policy.config_tools) The owner and Kai's own key may then read and change this configuration by tool call.")}</span>
+                <span class="info-line">{t("Off by default: then nobody can change Kai's settings or these rules by asking, only you here or in the file.")}</span>
+            </InfoButton>
+            <NoteView note=config_note/>
+        </div>
         <For each=move || areas.get() key=|a| a.clone() let:area>
             {
                 let a = area.clone();
@@ -347,25 +437,65 @@ fn ToolsPage() -> impl IntoView {
                     }).unwrap_or_default()
                 });
                 let count = Signal::derive(move || names.get().len().to_string());
+                // Folded at first: twelve headings are an overview, sixty rows are not. A filter
+                // holds what it found open.
+                let filtering = Signal::derive(move || !filter.get().trim().is_empty());
+                let (heading, line) = model::area_text(&area);
+                let summary = Signal::derive(move || line.unwrap_or_default().to_owned());
                 view! {
-                    <Section title=model::title_case(&area) count=count>
-                        <table class="data tools">
-                            <thead><tr>
-                                <th>"Tool"</th><th>"Policy"</th><th></th>
-                            </tr></thead>
-                            <tbody>
-                                <For each=move || names.get() key=|i| i.name.clone() let:info>
-                                    <ToolRowView info=info/>
-                                </For>
-                            </tbody>
-                        </table>
+                    <Section title=heading count=count open=remembered(ctx, format!("tools:{area}"), false)
+                        force_open=filtering summary=summary>
+                        // One card per area, a row per tool (lmgw's boxed lists, kit.css `.boxed`).
+                        <div class="boxed">
+                            <For each=move || names.get() key=|i| i.name.clone() let:info>
+                                <ToolRowView info=info/>
+                            </For>
+                        </div>
                     </Section>
                 }
             }
         </For>
         <Show when=move || areas.get().is_empty()>
-            <p class="empty">"No tool matches."</p>
+            <p class="empty">{t("No tool matches.")}</p>
         </Show>
+    }
+}
+
+/// What the two choices of a tool and its marks mean, over the Tools page's groups: the words as
+/// the selects show them.
+#[component]
+fn ToolsLegend() -> impl IntoView {
+    let item = |word: &str, text: &'static str| {
+        view! { <li><b>{model::word_label(word)}</b>{t(text)}</li> }
+    };
+    view! {
+        <details class="legend-box">
+            <summary><span class="info-btn" aria-hidden="true">"i"</span>{t("What do the choices mean?")}</summary>
+        <div class="tools-legend">
+            <div>
+                <h3>{t("Who may call")}</h3>
+                <ul>
+                    {item("own", ": only Kai's own voice conversation.")}
+                    {item("owner", ": you (in lmgw's chat or dashboard) and Kai itself.")}
+                    {item("trusted", ": those, and the callers in policy.trusted_callers.")}
+                    {item("any", ": every device, key or agent lmgw lets reach Kai.")}
+                </ul>
+            </div>
+            <div>
+                <h3>{t("When called")}</h3>
+                <ul>
+                    {item("allow", ": runs without asking.")}
+                    {item("allow_trusted", ": runs for you, Kai and trusted callers; anyone else is asked about.")}
+                    {item("confirm", ": Kai asks you every time, in a dialog.")}
+                    {item("deny", ": refused.")}
+                    {item("off", ": not offered; the model does not see the tool.")}
+                </ul>
+            </div>
+            <p class="hint">
+                {t("Default (…) is Kai's own choice for that tool. A tool marked careful can change a lot; Kai asks about it every time unless you allow it here. \"may widen this tool\": Kai's configuration tools, when offered, may loosen this tool's rules too; tightening always works.")}
+            </p>
+        </div>
+        </details>
     }
 }
 
@@ -408,10 +538,12 @@ fn ToolRowView(info: ToolInfo) -> impl IntoView {
         )
     });
     let why = if config_tool {
-        "Listed only while the configuration tools are offered"
+        t("Listed only while the configuration tools are offered")
     } else {
         ""
     };
+    let (name, line) = model::tool_text(&info);
+    let word = info.name.clone();
     // Firefox's hands-and-eyes switch changes the default of the tools it covers (read as the row
     // is built: the switch is on the Settings page, and the Tools page is built again on return).
     let default_state = if info.by_switch
@@ -419,28 +551,40 @@ fn ToolRowView(info: ToolInfo) -> impl IntoView {
             .entries
             .with_untracked(|e| model::flag_on(e, "browser.hands_and_eyes"))
     {
-        "allow if trusted, as Firefox's hands-and-eyes switch makes it".to_owned()
+        t("allow if trusted, as Firefox's hands-and-eyes switch makes it").to_owned()
     } else {
-        info.default_state.clone()
+        model::word_label(&info.default_state)
     };
     view! {
-        <tr class:muted=move || unlisted.get() title=why>
-            <td class="tool">
-                <div class="tool-name">{info.name.clone()}</div>
-                <div class="tool-desc">{model::first_sentence(&info.description)}</div>
-            </td>
-            <td class="policy">
+        <div class="prow stack tool-row" class:muted=move || unlisted.get() title=why>
+            <div class="prow-text" title=info.description.clone()>
+                <span class="prow-title tool-title">
+                    {name}
+                    {info.asks_always.then(|| view! {
+                        <span class="chip careful" title=t("Can change a lot on this computer. By default Kai asks every time, even you; think twice before allowing it without asking.")>
+                            {t("careful")}
+                        </span>
+                    })}
+                    // What it does, and its own word.
+                    <InfoButton>
+                        <span class="tool-desc">{line}</span>
+                        <code class="tool-name tool-key">{word}</code>
+                    </InfoButton>
+                </span>
+                <NoteView note=note/>
+            </div>
+            <div class="prow-block policy">
                 <div class="pol">
-                    <span class="cap">"Who may call"</span>
+                    <span class="cap">{t("Who may call")}</span>
                     <WordSelect current=level words=&wire::LEVELS[..]
-                        default_label=format!("Default ({})", info.default_level)
-                        label=format!("Who may call {}", info.name) on_pick=pick_level/>
-                    <span class="cap">"When called"</span>
+                        default_label=tf("Default ({})", &[&model::word_label(&info.default_level)])
+                        label=tf("Who may call {}", &[&info.name]) on_pick=pick_level/>
+                    <span class="cap">{t("When called")}</span>
                     <WordSelect current=state words=&wire::STATES[..]
-                        default_label=format!("Default ({default_state})")
-                        label=format!("What happens when {} is called", info.name) on_pick=pick_state/>
-                    <span class="cap">"Config tools"</span>
-                    <label class="check-line" title="Off: tool_state_set, tool_level_set, config_set and config_unset refuse to widen this tool's state or level (toward allow, toward a wider caller); for run_command also a change of launch.terminal. Narrowing always works. Only this window or the file sets it.">
+                        default_label=tf("Default ({})", &[&default_state])
+                        label=tf("What happens when {} is called", &[&info.name]) on_pick=pick_state/>
+                    <span class="cap">{t("Config tools")}</span>
+                    <label class="check-line" title=t("Off: tool_state_set, tool_level_set, config_set and config_unset refuse to widen this tool's state or level (toward allow, toward a wider caller); for run_command also a change of launch.terminal. Narrowing always works. Only this window or the file sets it.")>
                         <input type="checkbox" prop:checked=move || widen.get()
                             on:change=move |ev| {
                                 let key = widen_key2.clone();
@@ -451,12 +595,11 @@ fn ToolRowView(info: ToolInfo) -> impl IntoView {
                                 };
                                 run(ctx, request, note)
                             }/>
-                        <span class="hint">"may widen this tool"</span>
+                        <span class="hint">{t("may widen this tool")}</span>
                     </label>
                 </div>
-            </td>
-            <td class="status"><NoteView note=note/></td>
-        </tr>
+            </div>
+        </div>
     }
 }
 
@@ -473,16 +616,22 @@ fn DesktopPage() -> impl IntoView {
             .collect::<Vec<_>>()
     });
     view! {
-        <PageHead title="Desktop"
-            sub="Which provider answers each desktop capability; automatic takes the first that works here"/>
-        <table class="data providers">
-            <thead><tr><th>"Capability"</th><th>"Provider"</th><th></th></tr></thead>
-            <tbody>
-                <For each=move || caps.get() key=|c| c.clone() let:cap>
-                    <ProviderRow cap=cap/>
-                </For>
-            </tbody>
-        </table>
+        <PageHead title=t("Desktop") ico=Ico::Panel
+            sub=t("How Kai reaches your desktop. Automatic fits almost always; change a row only when something does not work or should be off entirely.")/>
+        <details class="legend-box">
+            <summary><span class="info-btn" aria-hidden="true">"i"</span>{t("What do the choices mean?")}</summary>
+            <p class="providers-legend">
+                <span><b>{t("Automatic")}</b>{t(": Kai tries at start which way works here and takes it.")}</span>
+                <span><b>{t("Plasma")}</b>{t(": KDE's own interfaces; can usually do more, only under Plasma.")}</span>
+                <span><b>{t("freedesktop")}</b>{t(": the common Linux standards; works elsewhere too, sometimes can do less.")}</span>
+                <span><b>{t("None (off)")}</b>{t(": switched off; the model does not see these tools.")}</span>
+            </p>
+        </details>
+        <div class="boxed">
+            <For each=move || caps.get() key=|c| c.clone() let:cap>
+                <ProviderRow cap=cap/>
+            </For>
+        </div>
         <RemoteControlView/>
     }
 }
@@ -516,32 +665,38 @@ fn RemoteControlView() -> impl IntoView {
         });
     };
     view! {
-        <Section title="Remote control">
-            <div class="remote-control">
-                <p class="remote-status">{move || model::remote_status(stored.get())}</p>
-                <p class="hint">
-                    "Kai types and presses keys through the desktop's RemoteDesktop portal where                      KWin's fake input is not granted. The permission lasts until it is forgotten                      here; revoking Kai in System Settings does not end it."
-                </p>
-                <div class="ctl-main">
-                    <button type="button" class="btn danger"
-                        prop:disabled=move || stored.get() != Some(true)
-                        on:click=move |_| asking.set(true)>
-                        "Forget remote-control permission"
-                    </button>
-                    <NoteView note=note/>
+        <Section title=t("Remote control")>
+            <div class="remote-control boxed">
+                <div class="prow">
+                    <div class="prow-text">
+                        <span class="prow-title remote-status">
+                            {move || model::remote_status(stored.get())}
+                            <InfoButton>
+                                {t("Kai types and presses keys through the desktop's RemoteDesktop portal where KWin's fake input is not granted. The permission lasts until it is forgotten here; revoking Kai in System Settings does not end it.")}
+                            </InfoButton>
+                        </span>
+                        <NoteView note=note/>
+                    </div>
+                    <div class="prow-end">
+                        <button type="button" class="btn danger"
+                            prop:disabled=move || stored.get() != Some(true)
+                            on:click=move |_| asking.set(true)>
+                            {t("Forget remote-control permission")}
+                        </button>
+                    </div>
                 </div>
             </div>
         </Section>
-        <Modal open=asking title="Forget the remote-control permission?">
+        <Modal open=asking title=t("Forget the remote-control permission?")>
             <p class="dirty-q">
-                "Kai deletes the portal's stored permission. The next time it types or presses                  keys through the portal, the desktop asks you again."
+                {t("Kai deletes the portal's stored permission. The next time it types or presses keys through the portal, the desktop asks you again.")}
             </p>
             <ModalFooter>
                 <span class="foot-danger">
-                    <button type="button" class="btn danger" on:click=forget>"Forget"</button>
+                    <button type="button" class="btn danger" on:click=forget>{t("Forget")}</button>
                 </span>
                 <button type="button" class="btn primary" on:click=move |_| asking.set(false)>
-                    "Keep it"
+                    {t("Keep it")}
                 </button>
             </ModalFooter>
         </Modal>
@@ -565,14 +720,78 @@ fn ProviderRow(cap: String) -> impl IntoView {
             note,
         )
     });
+    let (name, line) = model::capability_text(&cap);
+    let label = tf("Provider for {}", &[&name]);
     view! {
-        <tr>
-            <td class="tool"><div class="tool-name">{model::title_case(&cap)}</div></td>
-            <td>
+        <div class="prow provider-row">
+            <div class="prow-text">
+                <span class="prow-title tool-title">
+                    <span class="tool-name">{name}</span>
+                    {line.map(|l| view! {
+                        <InfoButton><span class="tool-desc">{l}</span></InfoButton>
+                    })}
+                </span>
+                <NoteView note=note/>
+            </div>
+            <div class="prow-end">
                 <WordSelect current=current words=&wire::PROVIDERS[..]
-                    default_label="Automatic" label=format!("Provider for {cap}") on_pick=pick/>
-            </td>
-            <td class="status"><NoteView note=note/></td>
-        </tr>
+                    default_label=t("Automatic") label=label on_pick=pick/>
+            </div>
+        </div>
+    }
+}
+
+/// An ⓘ that opens its explanation (`children`) in a small window beside it, over the page: a
+/// page shows names, and says more when asked. One is open at a time; a click elsewhere or Esc
+/// closes it, and so does the ⓘ again.
+#[component]
+pub(crate) fn InfoButton(children: Children) -> impl IntoView {
+    let ctx = expect_context::<Ctx>();
+    let me = NEXT_INFO.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let open = move || ctx.info.get() == Some(me);
+    view! {
+        <span class="info-wrap">
+            <button type="button" class="info-btn" class:on=open
+                aria-expanded=move || open().to_string()
+                aria-label=t("Explanation") title=t("Explanation")
+                on:click=move |_| ctx.info.update(|i| *i = if *i == Some(me) { None } else { Some(me) })>
+                "i"
+            </button>
+            <span class="info-pop" role="note" hidden=move || !open()>{children()}</span>
+        </span>
+    }
+}
+
+/// The window's own bar: the desktop draws no frame for this window (`settings::window`), so the
+/// page carries the buttons, in the kit's shapes (lmgw's `.wctl`/`.wbtn`). The strip beside them
+/// moves the window, and a double click there maximizes it; the window itself does that part.
+#[component]
+fn WindowBar() -> impl IntoView {
+    let act = move |what: &'static str| {
+        move |_| {
+            spawn_local(async move {
+                // A refused window button means the window is already going: there is nothing to
+                // tell the owner, and the window itself is the answer.
+                let _ = api::window(what).await;
+            });
+        }
+    };
+    view! {
+        <div class="wbar">
+            <div class="wctl end">
+                <button type="button" class="wbtn" title=t("Minimize") aria-label=t("Minimize")
+                    data-window-button="minimize" on:click=act("minimize")>
+                    <Icon ico=Ico::WinMin/>
+                </button>
+                <button type="button" class="wbtn" title=t("Maximize") aria-label=t("Maximize")
+                    data-window-button="maximize" on:click=act("maximize")>
+                    <Icon ico=Ico::WinMax/>
+                </button>
+                <button type="button" class="wbtn" title=t("Close") aria-label=t("Close")
+                    data-window-button="close" on:click=act("close")>
+                    <Icon ico=Ico::Close/>
+                </button>
+            </div>
+        </div>
     }
 }

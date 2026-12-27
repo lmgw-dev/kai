@@ -1,6 +1,6 @@
 //! The Personality page (ruling 29, K31): lmgw's personality profiles, edited with the kit's
 //! `ProfilesPanel`, the same component lmgw's dashboard shows (lmgw's personality-profiles design,
-//! decision 7). Above it, which profile Kai's conversation talks with (the core's facts, WP22's
+//! decision 7). Above it, which profile Kai talks with the profile (the core's facts, WP22's
 //! state); picking one stays the tray's and `personality_set`'s.
 //!
 //! The panel is mounted once Kai says it is paired, with the conversation's thread (Preview, Test
@@ -14,10 +14,12 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use lmgw_ui_kit::catalog::provide_model_catalog;
 use lmgw_ui_kit::profiles::ProfilesPanel;
+use lmgw_ui_kit::widgets::Ico;
 
 use crate::api;
 use crate::app::PageHead;
 use crate::conversation;
+use crate::i18n::t;
 use crate::wire::Conversation;
 
 /// How long after a change in the editor the header asks again: lmgw's feed event reaches Kai's
@@ -57,27 +59,26 @@ pub fn PersonalityPage(
         set_timeout(load, FOLLOW_UP);
     });
     view! {
-        <PageHead title="Personality"
-            sub="How Kai's conversation talks: lmgw's personality profiles, the same as in lmgw's Chat"/>
+        <PageHead title=t("Personality") ico=Ico::Palette
+            sub=t("How Kai talks: its manner and how long its answers are. The profiles are lmgw's, the same as in lmgw's chat.")/>
         {move || error.get().map(|e| view! {
-            <p class="note err" role="alert">"Kai's conversation could not be read: " {e}</p>
+            <p class="note err" role="alert">{t("Kai's conversation could not be read: ")} {e}</p>
         })}
         {move || facts.get().map(|c| {
             if c.paired {
                 view! {
                     <div class="conv">
-                        <span class="now">"Kai's conversation talks with " <b>{conversation::talks_with(&c)}</b></span>
+                        <span class="now">{t("Kai talks with the profile ")} <b>{conversation::talks_with(&c)}</b></span>
                         <span class="facts">{conversation::facts(&c)}</span>
                         <span class="how">
-                            "Pick another in the tray's Personality menu, or by voice. Edits here are lmgw's \
-                             profiles: they change every thread that uses one."
+                            {t("To switch: the tray menu's Personality, or just ask Kai. Editing a profile below changes it for every conversation that uses it.")}
                         </span>
                     </div>
                 }.into_any()
             } else {
                 view! {
                     <p class="unpaired" role="status">
-                        {c.why.unwrap_or_else(|| "Kai is not paired with lmgw".to_owned())}
+                        {c.why.unwrap_or_else(|| t("Kai is not paired with lmgw").to_owned())}
                     </p>
                 }.into_any()
             }

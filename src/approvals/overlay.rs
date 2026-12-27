@@ -35,6 +35,31 @@
 //! thread; nothing is shown while it is not up); the answers go back on the channel each
 //! [`CardCmd::Show`] carries.
 
+/// The card's model in the owner's language (`ui.language`): its sentences, and the page's own
+/// words as `labels` (the buttons, the cues), which the page puts in place of its English ones.
+/// The arguments are the call's, as they are.
+fn localized(mut model: serde_json::Value) -> serde_json::Value {
+    use crate::i18n::{tr, tr_text};
+    if let Some(m) = model.as_object_mut() {
+        for key in ["heading", "asked", "count", "note", "busy", "hint", "typed"] {
+            if let Some(serde_json::Value::String(s)) = m.get_mut(key) {
+                *s = tr_text(s);
+            }
+        }
+        m.insert(
+            "labels".into(),
+            serde_json::json!({
+                "decline": tr("Decline"),
+                "approve": tr("Approve"),
+                "args": tr("Arguments"),
+                "more": tr("More arguments below: scroll to the end before Enter approves (Ctrl+Enter approves as it is)."),
+                "arming": tr("Not armed yet: keys and clicks now do not answer."),
+            }),
+        );
+    }
+    model
+}
+
 #[cfg(test)]
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -979,7 +1004,10 @@ impl Host {
         if !card.ready {
             return;
         }
-        let model = serde_json::to_string(&card.model).unwrap_or_else(|_| "null".into());
+        let model = serde_json::to_value(&card.model)
+            .map(localized)
+            .map(|m| m.to_string())
+            .unwrap_or_else(|_| "null".into());
         let armed = card.mapped && card.arming.armed(Instant::now());
         Self::eval(
             card,
@@ -1003,6 +1031,20 @@ impl Host {
 
 #[cfg(test)]
 mod tests {
+
+    /// The page gets its own words with the model (in English here, the tests' language) and the
+    /// call's arguments as they are.
+    #[test]
+    fn the_model_carries_the_pages_words() {
+        let m = super::localized(serde_json::json!({
+            "heading": "Approve kai__open?",
+            "args": ["url: https://example.org"],
+        }));
+        assert_eq!(m["labels"]["approve"], "Approve");
+        assert_eq!(m["labels"]["decline"], "Decline");
+        assert_eq!(m["heading"], "Approve kai__open?");
+        assert_eq!(m["args"][0], "url: https://example.org");
+    }
     use super::*;
 
     const ENTER: u32 = 0xff0d;

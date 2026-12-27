@@ -19,6 +19,10 @@ the `§` numbers below point into it.
   `lmgw-api-types`, `lmgw-update` and `lmgw-ui-kit` from it by path (`Cargo.toml`). A worktree of
   Kai must be a sibling of it too (`../kai-wt-<name>`), never nested inside another repository.
 - `spikes/` holds trial builds that answered design questions before the design was written.
+- `i18n/` holds the translations (`ui.language`), one gettext catalog per language and part:
+  `i18n/kai/<code>.po` for the tray, the dialogs and the notifications (`src/i18n.rs`), and
+  `i18n/page/<code>.po` for the settings window's page (`ui/src/i18n.rs`). Both are built in;
+  `i18n/po.rs` reads them. See [Translations](#translations).
 
 The main modules in `src/`:
 
@@ -45,6 +49,28 @@ The main modules in `src/`:
 | `local_socket.rs` | What `cli.sock` and `browser.sock` share: mode 0600 set between `bind` and `listen` in Kai's runtime folder (made 0700 at Kai's start, `paths::private_dir`), removal at the end, the peer process read through its pidfd (`SO_PEERCRED`'s pid only on a kernel without `SO_PEERPIDFD`) |
 | `update.rs`, `update/` | The self-updater (§13.1) |
 | `config.rs` | `$XDG_CONFIG_HOME/kai/config.toml`, every key documented in its module comment |
+
+## Translations
+
+The code is written in English, and each English text is its own key: a catalog's `msgid` is the
+wording exactly as the code writes it, its `msgstr` the language's. A `{}` is a place the code
+fills (a name, a number, or another text that is looked up too); the translation keeps as many.
+An entry with an empty `msgstr` shows in English. Logs and everything a model reads stay English.
+
+- **Changing a wording:** edit the `.po` file with any gettext editor (Lokalize, Poedit) or a text
+  editor, then rebuild (the page with trunk too).
+- **A new text in the code:** add its entry to `i18n/kai/de.po` or `i18n/page/de.po`. German is
+  the complete catalog: the tests fail when another language lacks one of its entries, when a
+  translation's places differ, or when a file does not read.
+- **The settings catalog** (`src/settings/catalog/table.rs`): the General page looks its section
+  names, labels, help lines, groups and choice names up in `i18n/page/<code>.po` by their English
+  wording (a label with a `{}`, such as `Routine {}`, as a pattern).
+  `the_pages_catalog_words_are_translated` fails for a catalog word German lacks.
+- **A new language:** copy both `de.po` files to `<code>.po` and translate them, add the language
+  to `Language` and `CATALOGS` in `src/i18n.rs`, to `CATALOGS` in `ui/src/i18n.rs`, and as a choice
+  of `ui.language` in the settings catalog (its name in its own language; `ui/src/model.rs`'s
+  `language_label` adds the page's name for it). Check first that lmgw has speech models for it:
+  the page's language is not the language Kai speaks.
 
 ## Everyday commands
 

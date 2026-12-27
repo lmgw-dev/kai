@@ -2298,9 +2298,14 @@ impl<S: SecretStore, L: LmgwLink, A: AudioPort, V: VoiceLink> Core<S, L, A, V> {
         self.publish();
     }
 
-    /// The lines the settings window shows above its pages (`GET /api/notices`).
+    /// The lines the settings window shows above its pages (`GET /api/notices`), in the owner's
+    /// language (`crate::i18n`), as a notification's words are.
     fn notices(&self) -> Vec<String> {
-        self.browser_warning.line().into_iter().collect()
+        self.browser_warning
+            .line()
+            .map(|l| crate::i18n::tr_text(&l))
+            .into_iter()
+            .collect()
     }
 
     /// Tells an open settings window that its notices changed, when they did, so it reads them
@@ -4612,8 +4617,8 @@ mod tests {
     }
 
     /// The confirmation's "always allow" (`Command::AllowAlways`): the tool's state is written as
-    /// `allow_trusted`, the file's comments stay, and the host gets the new policy; a tool Kai
-    /// does not offer writes nothing and is said.
+    /// `allow_trusted`, the file's comments stay, and the host gets the new policy; a tool the box
+    /// is not offered for writes nothing and is said.
     #[tokio::test]
     async fn always_allow_writes_allow_trusted() {
         const FILE: &str = "# mine\n[policy.tools]\napp_launch = \"confirm\"\n";
@@ -4623,13 +4628,15 @@ mod tests {
                 tool: "app_launch".into(),
             })
             .unwrap();
-        r.cmds
-            .send(Command::AllowAlways {
-                tool: "no_such_tool".into(),
-            })
-            .unwrap();
-        let notice = r.notice("Kai: \"always allow\" was not saved").await;
-        assert!(notice.body.contains("no_such_tool"), "{notice:?}");
+        // Not a tool of the contract (a routine's name too), K24's confirmed-by-default tools and
+        // the configuration tools: refused and said, whatever sent the command.
+        for tool in ["no_such_tool", "run_command", "type_text", "tool_state_set"] {
+            r.cmds
+                .send(Command::AllowAlways { tool: tool.into() })
+                .unwrap();
+            let notice = r.notice("Kai: \"always allow\" was not saved").await;
+            assert!(notice.body.contains(tool), "{notice:?}");
+        }
         assert_eq!(
             std::fs::read_to_string(&r.paths.config_file).unwrap(),
             "# mine\n[policy.tools]\napp_launch = \"allow_trusted\"\n"

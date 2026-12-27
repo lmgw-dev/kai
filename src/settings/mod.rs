@@ -25,8 +25,9 @@
 //!
 //! **Effects.** `policy.*` takes effect at once ([`Effect::Now`]: the core builds the policy again
 //! and the host lists the tools again, with `list_changed` when they changed), and so does
-//! `delegate.screenshots` (the host lists again, `crate::delegate::screenshots`) and
-//! `conversation.folder_name` (the core forgets the remembered folder and looks the new name up),
+//! `delegate.screenshots` (the host lists again, `crate::delegate::screenshots`), `ui.language`
+//! (the tray's menu and the next dialog read in it, `crate::i18n`) and `conversation.folder_name`
+//! (the core forgets the remembered folder and looks the new name up),
 //! `browser.peer_scopes` (read again at each connection to `browser.sock`), and the browser's
 //! policy (`browser.hands_and_eyes`, `browser.act_in_background`, `browser.sites.*`,
 //! `browser.point_ms`, `browser.pdf_timeout_s`, `browser.pdf_text_max_mb`, `browser.pdf_memory_max_mb`,
@@ -506,6 +507,7 @@ fn changed(file: &Path, key: &str, config: Config) -> Result<Outcome, Refusal> {
         || routine_switch(key)
         || key == crate::routines::settings::RUN_TIMEOUT_KEY
         || key == crate::delegate::settings::SCREENSHOTS_KEY
+        || key == crate::i18n::LANGUAGE_KEY
         || key == CONVERSATION_NAME_KEY
         // Read at each request of the window's Personality page and of Firefox's sidebar.
         || key.starts_with("window.proxy_")

@@ -61,7 +61,7 @@ async fn sidebar_live() {
         .as_i64()
         .or_else(|| made["thread"]["id"].as_i64())
         .unwrap_or_else(|| panic!("the new thread's id: {made}"));
-    // A new thread is "New chat" until named (`POST …/title`).
+    // A new thread is "New conversation" until named (`POST …/title`).
     lmgw.owner(
         "POST",
         &format!("/chat/api/threads/{thread}/title"),

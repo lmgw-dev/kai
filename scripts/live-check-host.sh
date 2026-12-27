@@ -55,7 +55,8 @@ MOCK_PID=""
 SNI=""
 DEV_FP=""
 
-fail() { echo "FAIL: $*" | tee -a "$VERDICTS" >&2; exit 1; }
+# A precondition fails before the run makes $OUT.
+fail() { mkdir -p "$OUT"; echo "FAIL: $*" | tee -a "$VERDICTS" >&2; exit 1; }
 pass() { echo "PASS: $*" | tee -a "$VERDICTS"; }
 note() { echo "  $*" | tee -a "$VERDICTS"; }
 

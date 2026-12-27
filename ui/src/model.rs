@@ -4,6 +4,7 @@
 
 use serde_json::Value;
 
+use crate::i18n::{t, tf, tr};
 use crate::wire::{Effect, Entry, ToolInfo};
 
 /// One row of the policy table: the contract's facts and the owner's two settings.
@@ -52,13 +53,17 @@ pub fn tool_rows(tools: &[ToolInfo], entries: &[Entry]) -> Vec<ToolRow> {
         .collect()
 }
 
-/// A row matches when every word of `filter` is in its name, area or description.
+/// A row matches when every word of `filter` is in its name, area or description, or in the
+/// name and line the page shows for the tool and its group (in the chosen language).
 pub fn row_matches(row: &ToolRow, filter: &str) -> bool {
+    let (tool_name, tool_line) = tool_text(&row.info);
+    let (area_name, area_line) = area_text(&row.info.area);
     let hay = format!(
-        "{} {} {}",
+        "{} {} {} {tool_name} {tool_line} {area_name} {}",
         row.info.name.replace('_', " "),
         row.info.area,
-        row.info.description
+        row.info.description,
+        area_line.unwrap_or_default()
     )
     .to_lowercase();
     let name = row.info.name.to_lowercase();
@@ -66,6 +71,25 @@ pub fn row_matches(row: &ToolRow, filter: &str) -> bool {
         .to_lowercase()
         .split_whitespace()
         .all(|w| hay.contains(w) || name.contains(w))
+}
+
+/// A tool's name on the Tools page (`window_tile` as `Tile a window`) and what it does in plain
+/// words; one [`wire::TOOLS`](crate::wire::TOOLS) lacks is shown by its word and the first
+/// sentence of its description.
+pub fn tool_text(info: &ToolInfo) -> (String, String) {
+    match crate::wire::TOOLS.iter().find(|(n, _, _)| *n == info.name) {
+        Some((_, name, line)) => (t(name).to_owned(), t(line).to_owned()),
+        None => (info.name.clone(), first_sentence(&info.description)),
+    }
+}
+
+/// A group's heading on the Tools page (`read` as `Reading`) and the line under it; one
+/// [`wire::TOOL_AREAS`](crate::wire::TOOL_AREAS) lacks is shown by its word, without a line.
+pub fn area_text(area: &str) -> (String, Option<&'static str>) {
+    match crate::wire::TOOL_AREAS.iter().find(|(a, _, _)| *a == area) {
+        Some((_, name, line)) => (t(name).to_owned(), Some(t(line))),
+        None => (title_case(area), None),
+    }
 }
 
 /// The rows that match, grouped by area in the order the areas first appear.
@@ -142,6 +166,35 @@ impl SectionView {
     pub fn advanced_len(&self) -> usize {
         self.advanced.iter().map(|(_, k)| k.len()).sum()
     }
+}
+
+/// A language as the language select names it: so it can be found whatever the page reads in,
+/// its own name first, then the page's name for it in brackets unless that is the same word
+/// ("Deutsch (allemand)", but "Français" on a French page); any other word as the catalog names it.
+pub fn language_label(word: &str, catalog_name: &str) -> String {
+    let (own, english) = match word {
+        "en" => ("English", "English"),
+        "de" => ("Deutsch", "German"),
+        "fr" => ("Français", "French"),
+        "es" => ("Español", "Spanish"),
+        _ => return tr(catalog_name),
+    };
+    let translated = tr(english);
+    if own.to_lowercase() == translated.to_lowercase() {
+        own.to_owned()
+    } else {
+        format!("{own} ({translated})")
+    }
+}
+
+/// The page's language as `ui.language` names it (`en` while the list has no such entry).
+pub fn language(entries: &[Entry]) -> String {
+    entries
+        .iter()
+        .find(|e| e.key == crate::wire::LANGUAGE_KEY)
+        .and_then(|e| e.value.as_str())
+        .unwrap_or("en")
+        .to_owned()
 }
 
 /// An entry matches when every word of `filter` is in its label, help, section or group (or its
@@ -244,16 +297,16 @@ pub fn number_value(
     let unit = unit.map(|u| format!(" {u}")).unwrap_or_default();
     let n: i64 = text
         .parse()
-        .map_err(|_| "Enter a whole number.".to_owned())?;
+        .map_err(|_| t("Enter a whole number.").to_owned())?;
     if let Some(min) = min
         && n < min
     {
-        return Err(format!("At least {min}{unit}."));
+        return Err(tf("At least {}{}.", &[&min.to_string(), &unit]));
     }
     if let Some(max) = max
         && n > max
     {
-        return Err(format!("At most {max}{unit}."));
+        return Err(tf("At most {}{}.", &[&max.to_string(), &unit]));
     }
     Ok(Some(n))
 }
@@ -261,9 +314,9 @@ pub fn number_value(
 /// A value shown, not edited: a flag as On or Off, nothing as "Not set".
 pub fn read_only_text(v: &Value) -> String {
     match v {
-        Value::Bool(true) => "On".to_owned(),
-        Value::Bool(false) => "Off".to_owned(),
-        Value::Null => "Not set".to_owned(),
+        Value::Bool(true) => t("On").to_owned(),
+        Value::Bool(false) => t("Off").to_owned(),
+        Value::Null => t("Not set").to_owned(),
         other => show_value(other),
     }
 }
@@ -281,27 +334,45 @@ pub fn own_name_value(text: &str, shared: &str) -> Result<Option<String>, String
     let name = text.trim();
     if name.is_empty() {
         return Err(
-            "Give this computer's conversation a name, or choose the shared one.".to_owned(),
+            t("Give this computer's conversation a name, or choose the shared one.").to_owned(),
         );
     }
     Ok((name != shared).then(|| name.to_owned()))
 }
 
-/// The providers' rows: `desktop.<capability>` in the list's order, with the owner's choice.
+/// The providers' rows: `desktop.<capability>` with the owner's choice, in Kai's order
+/// ([`wire::CAPABILITIES`](crate::wire::CAPABILITIES)); one that list lacks comes last.
 pub fn provider_rows(entries: &[Entry]) -> Vec<(String, Option<String>)> {
-    entries
+    let mut rows: Vec<_> = entries
         .iter()
         .filter_map(|e| Some((e.key.strip_prefix("desktop.")?, e)))
         .map(|(cap, e)| (cap.to_owned(), e.value.as_str().map(str::to_owned)))
-        .collect()
+        .collect();
+    let place = |cap: &str| {
+        crate::wire::CAPABILITIES
+            .iter()
+            .position(|(c, _, _)| *c == cap)
+            .unwrap_or(usize::MAX)
+    };
+    rows.sort_by_key(|(cap, _)| place(cap));
+    rows
+}
+
+/// A capability's name on the Desktop page (`capture` as `Screenshots`), and the line under it;
+/// one the list lacks is shown by its word, without a line.
+pub fn capability_text(cap: &str) -> (String, Option<&'static str>) {
+    match crate::wire::CAPABILITIES.iter().find(|(c, _, _)| *c == cap) {
+        Some((_, name, line)) => (t(name).to_owned(), Some(t(line))),
+        None => (title_case(cap), None),
+    }
 }
 
 /// What the line beside a control says once a change was saved: a brief "Saved" for one that took
 /// hold at once (the page clears it again), and for one that waits for a restart, the fact.
 pub fn effect_note(effect: Effect) -> &'static str {
     match effect {
-        Effect::Now => "Saved",
-        Effect::Restart => "Applies after Kai restarts",
+        Effect::Now => t("Saved"),
+        Effect::Restart => t("Applies after Kai restarts"),
     }
 }
 
@@ -336,10 +407,10 @@ pub fn waiting_after(mut waiting: Vec<Waiting>, entry: &Entry, before: &Value) -
 pub fn waiting_line(waiting: &[Waiting]) -> String {
     let names = waiting
         .iter()
-        .map(|w| format!("\u{201c}{}\u{201d}", w.label))
+        .map(|w| tf("\u{201c}{}\u{201d}", &[&tr(&w.label)]))
         .collect::<Vec<_>>()
         .join(", ");
-    format!("These settings apply after Kai restarts: {names}.")
+    tf("These settings apply after Kai restarts: {}.", &[&names])
 }
 
 /// The Reset button shows only for a value that differs from the default.
@@ -350,26 +421,30 @@ pub fn resettable(entry: &Entry) -> bool {
 /// The Desktop page's line on the remote-control permission (`None`: Kai has not answered yet).
 pub fn remote_status(stored: Option<bool>) -> &'static str {
     match stored {
-        None => "Asking Kai whether a remote-control permission is stored\u{2026}",
+        None => t("Asking Kai whether a remote-control permission is stored\u{2026}"),
         Some(true) => {
-            "A remote-control permission is stored: the portal lets Kai type without asking."
+            t("A remote-control permission is stored: the portal lets Kai type without asking.")
         }
-        Some(false) => {
-            "No remote-control permission is stored: the desktop asks the next time Kai types \
-             through the portal."
-        }
+        Some(false) => t(
+            "No remote-control permission is stored: the desktop asks the next time Kai types through the portal.",
+        ),
     }
 }
 
 /// The Firefox section's line on the extension's link to Kai (`None`: Kai has not answered yet).
 pub fn firefox_link_line(linked: Option<usize>) -> String {
     match linked {
-        None => "Asking Kai whether Kai for Firefox is connected\u{2026}".to_owned(),
-        Some(0) => "Kai for Firefox is not connected right now: Firefox is not running, or the \
-                    extension is not installed or does not reach Kai."
-            .to_owned(),
-        Some(1) => "Kai for Firefox is connected.".to_owned(),
-        Some(n) => format!("Kai for Firefox is connected in {n} Firefox profiles."),
+        None => t("Asking Kai whether Kai for Firefox is connected\u{2026}").to_owned(),
+        Some(0) => t(
+            "Kai for Firefox is not connected right now: Firefox is not running, or the \
+                      extension is not installed or does not reach Kai.",
+        )
+        .to_owned(),
+        Some(1) => t("Kai for Firefox is connected.").to_owned(),
+        Some(n) => tf(
+            "Kai for Firefox is connected in {} Firefox profiles.",
+            &[&n.to_string()],
+        ),
     }
 }
 
@@ -377,35 +452,43 @@ pub fn firefox_link_line(linked: Option<usize>) -> String {
 /// install by hand (a link that was set but is of no use comes first, `problem`).
 pub fn firefox_install_help(install: bool, problem: Option<&str>) -> String {
     if install {
-        return "Opens the signed extension in your default browser, which has to be Firefox; \
-                Firefox asks you before it installs it."
-            .to_owned();
+        return t(
+            "Opens the signed extension in your default browser, which has to be Firefox; \
+                  Firefox asks you before it installs it.",
+        )
+        .to_owned();
     }
-    let by_hand = "Install it by hand: get the signed file kai-firefox-\u{2026}.xpi from the Kai \
-                   for Firefox releases, open about:addons in Firefox, click the gear button, \
-                   choose \u{201c}Install Add-on From File\u{2026}\u{201d} and pick the file.";
+    let by_hand = t(
+        "Install it by hand: get the signed file kai-firefox-\u{2026}.xpi from the Kai \
+                     for Firefox releases, open about:addons in Firefox, click the gear button, \
+                     choose \u{201c}Install Add-on From File\u{2026}\u{201d} and pick the file.",
+    );
     match problem {
-        Some(rule) => format!(
-            "This build of Kai has a download link for Kai for Firefox that cannot be used \
-             ({rule}). {by_hand}"
+        Some(rule) => tf(
+            "This build of Kai has a download link for Kai for Firefox that cannot be used ({}). \
+             {}",
+            &[rule, by_hand],
         ),
-        None => format!("This build of Kai has no download link for Kai for Firefox. {by_hand}"),
+        None => tf(
+            "This build of Kai has no download link for Kai for Firefox. {}",
+            &[by_hand],
+        ),
     }
 }
 
 /// What the click's answer says beside the button.
 pub fn firefox_opened_note(opened: Option<bool>) -> &'static str {
     match opened {
-        Some(true) => "Opened in your browser: confirm the installation there.",
-        _ => "Kai did not open the link.",
+        Some(true) => t("Opened in your browser: confirm the installation there."),
+        _ => t("Kai did not open the link."),
     }
 }
 
 /// What a forget did, for the line beside the button.
 pub fn forgot_note(forgot: Option<bool>) -> &'static str {
     match forgot {
-        Some(true) => "Forgotten",
-        _ => "None was stored",
+        Some(true) => t("Forgotten"),
+        _ => t("None was stored"),
     }
 }
 
@@ -455,7 +538,7 @@ pub fn title_case(word: &str) -> String {
 /// A state, level or provider word as the page shows it: the catalog's name for it
 /// ([`crate::wire::word_name`]).
 pub fn word_label(word: &str) -> String {
-    crate::wire::word_name(word).to_owned()
+    tr(crate::wire::word_name(word))
 }
 
 #[cfg(test)]
@@ -554,6 +637,7 @@ mod tests {
             default_state: "confirm".into(),
             default_level: "any".into(),
             config_tool: false,
+            asks_always: false,
             by_switch: false,
         }
     }
@@ -697,6 +781,20 @@ mod tests {
     }
 
     #[test]
+    fn the_language_is_read_from_its_entry_and_named_in_its_own_and_the_pages_words() {
+        assert_eq!(language(&[]), "en");
+        assert_eq!(language(&[entry("ui.language", json!("de"), true)]), "de");
+        assert_eq!(language_label("de", "Deutsch"), "Deutsch (German)");
+        assert_eq!(language_label("en", "English"), "English");
+        assert_eq!(language_label("fr", "Français"), "Français (French)");
+        assert_eq!(language_label("es", "Español"), "Español (Spanish)");
+        assert_eq!(language_label("xx", "Other"), "Other");
+        assert_eq!(crate::i18n::lookup("fr", "German"), Some("allemand"));
+        assert_eq!(crate::i18n::lookup("de", "French"), Some("Französisch"));
+        assert_eq!(crate::i18n::lookup("es", "Spanish"), Some("español"));
+    }
+
+    #[test]
     fn lists_are_lines_and_numbers_are_checked_against_their_bounds() {
         assert_eq!(list_lines(&json!(["konsole", "-e"])), "konsole\n-e");
         assert_eq!(list_lines(&Value::Null), "");
@@ -761,16 +859,19 @@ mod tests {
 
     #[test]
     fn providers_come_from_the_desktop_section() {
+        // The file's order is the keys' (alphabetical); the page's is Kai's.
         let entries = [
-            entry("desktop.windows", json!("fdo"), true),
             entry("desktop.capture", Value::Null, false),
+            entry("desktop.input", Value::Null, false),
+            entry("desktop.windows", json!("fdo"), true),
             entry("voice.mode", json!("automatic"), true),
         ];
         assert_eq!(
             provider_rows(&entries),
             [
                 ("windows".into(), Some("fdo".into())),
-                ("capture".into(), None)
+                ("capture".into(), None),
+                ("input".into(), None)
             ]
         );
     }

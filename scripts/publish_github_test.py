@@ -335,6 +335,16 @@ def run(w):
     p = w.git("push", "origin", "main", check_ok=False)
     check(p.returncode == 0, "the hook lets the private history go to the private origin", p.stderr)
     w.git("config", "--unset", "remote.origin.pushurl")
+    # The origin exemption never covers a GitHub URL: an origin (or push URL) pointing there, in any
+    # spelling of its case, is refused all the same.
+    w.git("remote", "set-url", "--push", "origin", shouty)
+    p = w.git("push", "origin", "main:refs/heads/side", check_ok=False)
+    check(p.returncode != 0 and "refusing to push to GitHub" in p.stderr,
+          "the hook refuses GitHub even when it is the private origin's own URL", p.stderr)
+    p = w.git("push", "origin", "main:refs/heads/side", env={"KAI_PUBLISH": "1"}, check_ok=False)
+    check(p.returncode == 0,
+          "the hook lets the private origin's own GitHub URL through with KAI_PUBLISH=1", p.stderr)
+    w.git("config", "--unset", "remote.origin.pushurl")
     check(w.public_main() == w.p0, "nothing reached the fake GitHub so far")
 
     # --- gate: no approval, a scan hit, a mismatched tree --------------------------------------

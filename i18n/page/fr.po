@@ -1,0 +1,2118 @@
+# Kai's French: the configuration window's page (ui/src/i18n.rs)
+#
+# Each entry: msgid is the English wording as the code writes it, msgstr this language's.
+# A {} is a place the code fills (a name, a number, another text); keep as many as msgid has.
+# Open it with any gettext editor (Lokalize, Poedit) or a text editor.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+#. The rail and what every page shares.
+msgid "Tools"
+msgstr "Outils"
+
+msgid "Desktop"
+msgstr "Bureau"
+
+msgid "Personality"
+msgstr "Personnalité"
+
+msgid "Kai's settings could not be read: "
+msgstr "Les paramètres de Kai n'ont pas pu être lus : "
+
+msgid "Kai's answer to the list was not a list"
+msgstr "La réponse de Kai à la liste n'était pas une liste"
+
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+msgid "The profile has unsaved changes. Leaving the page discards them."
+msgstr "Le profil a des modifications non enregistrées. Quitter la page les abandonne."
+
+msgid "Discard and leave"
+msgstr "Abandonner et quitter"
+
+msgid "Stay"
+msgstr "Rester"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#. Tools.
+msgid "What Kai may do on this computer, and who may ask it to. The defaults are safe; change a tool only when it asks too often or should not run at all."
+msgstr "Ce que Kai peut faire sur cet ordinateur, et qui peut le lui demander. Les valeurs par défaut sont sûres ; ne modifiez un outil que s'il demande trop souvent ou ne doit pas s'exécuter du tout."
+
+#. The legend over the groups.
+msgid ": only Kai's own voice conversation."
+msgstr " : uniquement la conversation vocale de Kai."
+
+msgid ": you (in lmgw's chat or dashboard) and Kai itself."
+msgstr " : vous (dans le chat ou le tableau de bord de lmgw) et Kai lui-même."
+
+msgid ": those, and the callers in policy.trusted_callers."
+msgstr " : ceux-ci, et les appelants de policy.trusted_callers."
+
+msgid ": every device, key or agent lmgw lets reach Kai."
+msgstr " : tout appareil, clé ou agent que lmgw laisse atteindre Kai."
+
+msgid ": runs without asking."
+msgstr " : s'exécute sans demander."
+
+msgid ": runs for you, Kai and trusted callers; anyone else is asked about."
+msgstr " : s'exécute pour vous, Kai et les appelants de confiance ; pour tout autre, on vous demande."
+
+msgid ": Kai asks you every time, in a dialog."
+msgstr " : Kai vous demande à chaque fois, dans une fenêtre."
+
+msgid ": refused."
+msgstr " : refusé."
+
+msgid ": not offered; the model does not see the tool."
+msgstr " : non proposé ; le modèle ne voit pas l'outil."
+
+msgid "Default (…) is Kai's own choice for that tool. A tool marked careful can change a lot; Kai asks about it every time unless you allow it here. \"may widen this tool\": Kai's configuration tools, when offered, may loosen this tool's rules too; tightening always works."
+msgstr "Par défaut (…) est le choix propre de Kai pour cet outil. Un outil marqué prudence peut beaucoup changer ; Kai demande à chaque fois, sauf si vous l'autorisez ici. « peuvent élargir cet outil » : les outils de configuration de Kai, s'ils sont proposés, peuvent aussi assouplir les règles de cet outil ; les durcir fonctionne toujours."
+
+msgid "Off by default: then nobody can change Kai's settings or these rules by asking, only you here or in the file."
+msgstr "Désactivé par défaut : personne ne peut alors modifier les paramètres de Kai ou ces règles en le demandant, seulement vous ici ou dans le fichier."
+
+msgid "careful"
+msgstr "prudence"
+
+msgid "Can change a lot on this computer. By default Kai asks every time, even you; think twice before allowing it without asking."
+msgstr "Peut beaucoup changer sur cet ordinateur. Par défaut, Kai demande à chaque fois, même à vous ; réfléchissez avant de l'autoriser sans demander."
+
+#. The groups (`wire::TOOL_AREAS`).
+msgid "Conversation"
+msgstr "Conversation"
+
+msgid "Keep listening without the talk key, and stop again."
+msgstr "Continuer d'écouter sans la touche de parole, et arrêter."
+
+msgid "Overlays"
+msgstr "Superpositions"
+
+msgid "Show texts, images, emotes, the weather and app views over the desktop."
+msgstr "Afficher des textes, images, émoticônes, la météo et des vues d'applications sur le bureau."
+
+msgid "See what is open, and switch, move, tile and close windows."
+msgstr "Voir ce qui est ouvert, et changer, déplacer, disposer et fermer des fenêtres."
+
+msgid "System"
+msgstr "Système"
+
+msgid "Media, volume, notifications and questions, clipboard, screen lock, brightness, suspend."
+msgstr "Médias, volume, notifications et questions, presse-papiers, verrouillage de l'écran, luminosité, mise en veille."
+
+msgid "Reading"
+msgstr "Lecture"
+
+msgid "Screenshots, a window's text, the selection, files and the clipboard."
+msgstr "Captures d'écran, le texte d'une fenêtre, la sélection, des fichiers et le presse-papiers."
+
+msgid "Open files and links, start applications, run commands."
+msgstr "Ouvrir des fichiers et des liens, lancer des applications, exécuter des commandes."
+
+msgid "Kai's configuration"
+msgstr "Configuration de Kai"
+
+msgid "Read and change Kai's settings and these rules; only while offered above."
+msgstr "Lire et modifier les paramètres de Kai et ces règles ; seulement s'ils sont proposés ci-dessus."
+
+msgid "Helpers"
+msgstr "Assistants"
+
+msgid "Helper models that look at the screen or search the computer and answer in words."
+msgstr "Des modèles assistants qui regardent l'écran ou cherchent sur l'ordinateur et répondent en mots."
+
+msgid "Typing and clicking"
+msgstr "Saisie et clics"
+
+msgid "Type text, press keys and press a window's buttons, as you would."
+msgstr "Saisir du texte, appuyer sur des touches et sur les boutons d'une fenêtre, comme vous le feriez."
+
+msgid "Switch how the conversation talks."
+msgstr "Changer la façon dont la conversation parle."
+
+msgid "Routines"
+msgstr "Routines"
+
+msgid "Write routines and switch them on or off."
+msgstr "Écrire des routines et les activer ou les désactiver."
+
+msgid "Jobs"
+msgstr "Tâches"
+
+msgid "Work Kai does in the background: list it, cancel it, have its result spoken."
+msgstr "Le travail que Kai fait en arrière-plan : le lister, l'annuler, faire annoncer son résultat."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Microphone"
+msgstr "Microphone"
+
+msgid "Speaker"
+msgstr "Haut-parleur"
+
+msgid "Only the look helper"
+msgstr "Seulement l'assistant pour regarder"
+
+msgid "Top left"
+msgstr "En haut à gauche"
+
+msgid "Top"
+msgstr "En haut"
+
+msgid "Top right"
+msgstr "En haut à droite"
+
+msgid "Left"
+msgstr "À gauche"
+
+msgid "Center"
+msgstr "Au centre"
+
+msgid "Right"
+msgstr "À droite"
+
+msgid "Bottom left"
+msgstr "En bas à gauche"
+
+msgid "Bottom"
+msgstr "En bas"
+
+msgid "Bottom right"
+msgstr "En bas à droite"
+
+msgid "Explanation"
+msgstr "Explication"
+
+msgid "What do the choices mean?"
+msgstr "Que signifient les choix ?"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Weather places"
+msgstr "Lieux météo"
+
+#. The tools (`wire::TOOLS`): name, then line.
+msgid "Start a conversation"
+msgstr "Démarrer une conversation"
+
+msgid "Keep listening without the talk key."
+msgstr "Continuer d'écouter sans la touche de parole."
+
+msgid "End the conversation"
+msgstr "Terminer la conversation"
+
+msgid "Stop listening; the talk key works as before."
+msgstr "Arrêter d'écouter ; la touche de parole fonctionne comme avant."
+
+msgid "Show a text"
+msgstr "Afficher un texte"
+
+msgid "Show a text over the desktop."
+msgstr "Afficher un texte sur le bureau."
+
+msgid "Show a page"
+msgstr "Afficher une page"
+
+msgid "Show a small web page over the desktop, without network."
+msgstr "Afficher une petite page web sur le bureau, sans réseau."
+
+msgid "Show an image"
+msgstr "Afficher une image"
+
+msgid "Show an image from the web over the desktop."
+msgstr "Afficher une image du web sur le bureau."
+
+msgid "Show an emote"
+msgstr "Afficher une émoticône"
+
+msgid "Show a smiley, heart, check mark or the like."
+msgstr "Afficher un smiley, un cœur, une coche ou autre."
+
+msgid "Show the weather"
+msgstr "Afficher la météo"
+
+msgid "Show the current weather and today's range."
+msgstr "Afficher la météo actuelle et les valeurs du jour."
+
+msgid "Show an app view"
+msgstr "Afficher une vue d'application"
+
+msgid "Show the view of a tool server's app over the desktop."
+msgstr "Afficher la vue de l'application d'un serveur d'outils sur le bureau."
+
+msgid "Hide overlays"
+msgstr "Masquer les superpositions"
+
+msgid "Hide one overlay, or all of them."
+msgstr "Masquer une superposition, ou toutes."
+
+msgid "List overlays"
+msgstr "Lister les superpositions"
+
+msgid "Tell which overlays are shown now."
+msgstr "Dire quelles superpositions sont affichées."
+
+msgid "Look at the desktop"
+msgstr "Regarder le bureau"
+
+msgid "Active window, screens, lock, do not disturb, media, battery."
+msgstr "Fenêtre active, écrans, verrouillage, ne pas déranger, médias, batterie."
+
+msgid "List windows"
+msgstr "Lister les fenêtres"
+
+msgid "List the open windows."
+msgstr "Lister les fenêtres ouvertes."
+
+msgid "Switch to a window"
+msgstr "Passer à une fenêtre"
+
+msgid "Bring a window to the front."
+msgstr "Amener une fenêtre au premier plan."
+
+msgid "Close a window"
+msgstr "Fermer une fenêtre"
+
+msgid "As its close button does; the app may ask to save."
+msgstr "Comme son bouton de fermeture ; l'application peut demander d'enregistrer."
+
+msgid "Minimize a window"
+msgstr "Réduire une fenêtre"
+
+msgid "Minimize a window."
+msgstr "Réduire une fenêtre."
+
+msgid "Maximize a window"
+msgstr "Agrandir une fenêtre"
+
+msgid "Maximize a window, or restore it."
+msgstr "Agrandir une fenêtre, ou la restaurer."
+
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+msgid "Put a window into fullscreen, or take it out."
+msgstr "Mettre une fenêtre en plein écran, ou l'en sortir."
+
+msgid "To another desktop"
+msgstr "Vers un autre bureau"
+
+msgid "Move a window to another virtual desktop."
+msgstr "Déplacer une fenêtre vers un autre bureau virtuel."
+
+msgid "To another screen"
+msgstr "Vers un autre écran"
+
+msgid "Move a window to another monitor."
+msgstr "Déplacer une fenêtre vers un autre moniteur."
+
+msgid "Tile a window"
+msgstr "Disposer une fenêtre"
+
+msgid "Snap a window to a side or corner, or release it."
+msgstr "Accrocher une fenêtre à un côté ou un coin, ou la libérer."
+
+msgid "Play or pause"
+msgstr "Lecture ou pause"
+
+msgid "Play the media player, or pause it."
+msgstr "Lancer le lecteur multimédia, ou le mettre en pause."
+
+msgid "Next track"
+msgstr "Piste suivante"
+
+msgid "Skip to the next track."
+msgstr "Passer à la piste suivante."
+
+msgid "Previous track"
+msgstr "Piste précédente"
+
+msgid "Go back to the previous track."
+msgstr "Revenir à la piste précédente."
+
+msgid "Set the volume"
+msgstr "Régler le volume"
+
+msgid "Set the volume, 0 to 100 percent."
+msgstr "Régler le volume, de 0 à 100 pour cent."
+
+msgid "Mute"
+msgstr "Muet"
+
+msgid "Mute the sound, or unmute it."
+msgstr "Couper le son, ou le rétablir."
+
+msgid "Show a notification"
+msgstr "Afficher une notification"
+
+msgid "Show you a desktop notification."
+msgstr "Vous afficher une notification du bureau."
+
+msgid "Ask you"
+msgstr "Vous demander"
+
+msgid "Ask you a question with buttons and wait for the answer."
+msgstr "Vous poser une question avec des boutons et attendre la réponse."
+
+msgid "Fill the clipboard"
+msgstr "Remplir le presse-papiers"
+
+msgid "Put text on the clipboard, replacing what it holds."
+msgstr "Mettre du texte dans le presse-papiers, en remplaçant son contenu."
+
+msgid "Lock the screen"
+msgstr "Verrouiller l'écran"
+
+msgid "Lock the screen."
+msgstr "Verrouiller l'écran."
+
+msgid "Do not disturb"
+msgstr "Ne pas déranger"
+
+msgid "Switch do not disturb on or off."
+msgstr "Activer ou désactiver ne pas déranger."
+
+msgid "Night light"
+msgstr "Couleur de nuit"
+
+msgid "Resume or pause the night light."
+msgstr "Reprendre ou suspendre la couleur de nuit."
+
+msgid "Set the brightness"
+msgstr "Régler la luminosité"
+
+msgid "Set the screen brightness (never fully dark)."
+msgstr "Régler la luminosité de l'écran (jamais complètement noir)."
+
+msgid "Suspend"
+msgstr "Mise en veille"
+
+msgid "Put the computer to sleep."
+msgstr "Mettre l'ordinateur en veille."
+
+msgid "Screenshot of a window"
+msgstr "Capture d'une fenêtre"
+
+msgid "See a window's content as an image."
+msgstr "Voir le contenu d'une fenêtre en image."
+
+msgid "Screenshot of the screen"
+msgstr "Capture de l'écran"
+
+msgid "See a whole monitor as an image."
+msgstr "Voir un moniteur entier en image."
+
+msgid "Read a window"
+msgstr "Lire une fenêtre"
+
+msgid "Read a window's text and controls."
+msgstr "Lire le texte et les contrôles d'une fenêtre."
+
+msgid "Read the selection"
+msgstr "Lire la sélection"
+
+msgid "Read the text selected in the active window."
+msgstr "Lire le texte sélectionné dans la fenêtre active."
+
+msgid "Find files"
+msgstr "Trouver des fichiers"
+
+msgid "Find files by name or content."
+msgstr "Trouver des fichiers par nom ou par contenu."
+
+msgid "Recent files"
+msgstr "Fichiers récents"
+
+msgid "List the recently used files."
+msgstr "Lister les fichiers utilisés récemment."
+
+msgid "Read the clipboard"
+msgstr "Lire le presse-papiers"
+
+msgid "Read the text on the clipboard."
+msgstr "Lire le texte du presse-papiers."
+
+msgid "Clipboard history"
+msgstr "Historique du presse-papiers"
+
+msgid "List what was on the clipboard before."
+msgstr "Lister ce qui était dans le presse-papiers auparavant."
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open a file, folder or link with its usual application."
+msgstr "Ouvrir un fichier, un dossier ou un lien avec son application habituelle."
+
+msgid "Start an application"
+msgstr "Lancer une application"
+
+msgid "Start an installed application."
+msgstr "Lancer une application installée."
+
+msgid "Run a command"
+msgstr "Exécuter une commande"
+
+msgid "Run a program on this computer and read its output."
+msgstr "Exécuter un programme sur cet ordinateur et lire sa sortie."
+
+msgid "List settings"
+msgstr "Lister les paramètres"
+
+msgid "List Kai's settings and their values."
+msgstr "Lister les paramètres de Kai et leurs valeurs."
+
+msgid "Read a setting"
+msgstr "Lire un paramètre"
+
+msgid "Read one of Kai's settings."
+msgstr "Lire un des paramètres de Kai."
+
+msgid "Change a setting"
+msgstr "Modifier un paramètre"
+
+msgid "Change one of Kai's settings."
+msgstr "Modifier un des paramètres de Kai."
+
+msgid "Reset a setting"
+msgstr "Réinitialiser un paramètre"
+
+msgid "Remove a setting, so its default applies."
+msgstr "Retirer un paramètre, pour que sa valeur par défaut s'applique."
+
+msgid "Change what happens"
+msgstr "Modifier ce qui se passe"
+
+msgid "Change a tool's \"When called\" on this page."
+msgstr "Modifier le « Lors de l'appel » d'un outil sur cette page."
+
+msgid "Change who may call"
+msgstr "Modifier qui peut appeler"
+
+msgid "Change a tool's \"Who may call\" on this page."
+msgstr "Modifier le « Qui peut appeler » d'un outil sur cette page."
+
+msgid "Change a desktop provider"
+msgstr "Modifier un fournisseur du bureau"
+
+msgid "Change a row of the Desktop page."
+msgstr "Modifier une ligne de la page Bureau."
+
+msgid "Look and describe"
+msgstr "Regarder et décrire"
+
+msgid "A helper model looks at a window or the screen and answers."
+msgstr "Un modèle assistant regarde une fenêtre ou l'écran et répond."
+
+msgid "Search the computer"
+msgstr "Chercher sur l'ordinateur"
+
+msgid "A helper model searches files and windows for what you describe."
+msgstr "Un modèle assistant cherche dans les fichiers et les fenêtres ce que vous décrivez."
+
+msgid "Press a button"
+msgstr "Appuyer sur un bouton"
+
+msgid "Press a button, link or menu item of a window."
+msgstr "Appuyer sur un bouton, un lien ou un élément de menu d'une fenêtre."
+
+msgid "Type text"
+msgstr "Saisir du texte"
+
+msgid "Type text where the keyboard focus is."
+msgstr "Saisir du texte là où se trouve le focus du clavier."
+
+msgid "Press keys"
+msgstr "Appuyer sur des touches"
+
+msgid "Press keys or shortcuts such as ctrl+a."
+msgstr "Appuyer sur des touches ou des raccourcis comme ctrl+a."
+
+msgid "Switch the personality"
+msgstr "Changer de personnalité"
+
+msgid "Switch the conversation to another profile."
+msgstr "Passer la conversation à un autre profil."
+
+msgid "Write a routine"
+msgstr "Écrire une routine"
+
+msgid "Write a new routine as a draft; it stays off until you switch it on."
+msgstr "Écrire une nouvelle routine en brouillon ; elle reste désactivée jusqu'à ce que vous l'activiez."
+
+msgid "Switch a routine"
+msgstr "Activer une routine"
+
+msgid "Switch a routine on or off; on is always shown to you first."
+msgstr "Activer ou désactiver une routine ; avant de l'activer, elle vous est toujours montrée."
+
+msgid "List jobs"
+msgstr "Lister les tâches"
+
+msgid "List the running and the finished jobs."
+msgstr "Lister les tâches en cours et terminées."
+
+msgid "Cancel a job"
+msgstr "Annuler une tâche"
+
+msgid "Cancel a running job."
+msgstr "Annuler une tâche en cours."
+
+msgid "Speak a job's result"
+msgstr "Annoncer le résultat d'une tâche"
+
+msgid "Choose whether a job's result is spoken or only notified."
+msgstr "Choisir si le résultat d'une tâche est annoncé ou seulement notifié."
+
+msgid "Filter tools"
+msgstr "Filtrer les outils"
+
+msgid "Offer Kai's configuration tools"
+msgstr "Proposer les outils de configuration de Kai"
+
+msgid "(policy.config_tools) The owner and Kai's own key may then read and change this configuration by tool call."
+msgstr "(policy.config_tools) Le propriétaire et la clé de Kai peuvent alors lire et modifier cette configuration par appel d'outil."
+
+msgid "Tool"
+msgstr "Outil"
+
+msgid "Policy"
+msgstr "Règle"
+
+msgid "No tool matches."
+msgstr "Aucun outil ne correspond."
+
+msgid "Who may call"
+msgstr "Qui peut appeler"
+
+msgid "When called"
+msgstr "Lors de l'appel"
+
+msgid "Config tools"
+msgstr "Outils de config."
+
+msgid "may widen this tool"
+msgstr "peuvent élargir cet outil"
+
+msgid "Off: tool_state_set, tool_level_set, config_set and config_unset refuse to widen this tool's state or level (toward allow, toward a wider caller); for run_command also a change of launch.terminal. Narrowing always works. Only this window or the file sets it."
+msgstr "Désactivé : tool_state_set, tool_level_set, config_set et config_unset refusent d'élargir l'état ou le niveau de cet outil (vers autoriser, vers plus d'appelants) ; pour run_command aussi une modification de launch.terminal. Restreindre fonctionne toujours. Seule cette fenêtre ou le fichier le définit."
+
+msgid "Listed only while the configuration tools are offered"
+msgstr "Listé seulement tant que les outils de configuration sont proposés"
+
+msgid "Default ({})"
+msgstr "Par défaut ({})"
+
+msgid "Who may call {}"
+msgstr "Qui peut appeler {}"
+
+msgid "What happens when {} is called"
+msgstr "Ce qui se passe quand {} est appelé"
+
+#. The words of a tool's state and level, and of a provider.
+msgid "Allow"
+msgstr "Autoriser"
+
+msgid "Allow if trusted"
+msgstr "Autoriser si de confiance"
+
+msgid "Confirm"
+msgstr "Demander"
+
+msgid "Deny"
+msgstr "Refuser"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "freedesktop"
+msgstr "freedesktop"
+
+msgid "None (off)"
+msgstr "Aucun (désactivé)"
+
+#. Desktop.
+msgid "How Kai reaches your desktop. Automatic fits almost always; change a row only when something does not work or should be off entirely."
+msgstr "Comment Kai accède à votre bureau. Automatique convient presque toujours ; ne modifiez une ligne que si quelque chose ne fonctionne pas ou doit être complètement désactivé."
+
+msgid ": Kai tries at start which way works here and takes it."
+msgstr " : au démarrage, Kai essaie la voie qui fonctionne ici et la prend."
+
+msgid ": KDE's own interfaces; can usually do more, only under Plasma."
+msgstr " : les interfaces propres à KDE ; peuvent souvent faire plus, uniquement sous Plasma."
+
+msgid ": the common Linux standards; works elsewhere too, sometimes can do less."
+msgstr " : les standards Linux communs ; fonctionnent ailleurs aussi, peuvent parfois moins."
+
+msgid ": switched off; the model does not see these tools."
+msgstr " : désactivé ; le modèle ne voit pas ces outils."
+
+#. The capabilities' names and lines (`wire::CAPABILITIES`).
+msgid "Windows"
+msgstr "Fenêtres"
+
+msgid "List, switch, move, tile and close windows."
+msgstr "Lister, changer, déplacer, disposer et fermer des fenêtres."
+
+msgid "Screenshots"
+msgstr "Captures d'écran"
+
+msgid "See a window or the whole screen."
+msgstr "Voir une fenêtre ou l'écran entier."
+
+msgid "Window contents"
+msgstr "Contenu des fenêtres"
+
+msgid "Read a window's text and selection, press its buttons."
+msgstr "Lire le texte et la sélection d'une fenêtre, appuyer sur ses boutons."
+
+msgid "Starting"
+msgstr "Lancement"
+
+msgid "Start applications, open files and links, run commands."
+msgstr "Lancer des applications, ouvrir des fichiers et des liens, exécuter des commandes."
+
+msgid "File search"
+msgstr "Recherche de fichiers"
+
+msgid "Find files and recently used ones."
+msgstr "Trouver des fichiers et ceux utilisés récemment."
+
+msgid "Clipboard"
+msgstr "Presse-papiers"
+
+msgid "Read and set the clipboard and its history."
+msgstr "Lire et définir le presse-papiers et son historique."
+
+msgid "Media"
+msgstr "Médias"
+
+msgid "Play, pause and skip in the media player."
+msgstr "Lire, mettre en pause et changer de piste dans le lecteur multimédia."
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Set the volume, mute."
+msgstr "Régler le volume, couper le son."
+
+msgid "Session"
+msgstr "Session"
+
+msgid "Lock the screen, suspend, brightness, night light."
+msgstr "Verrouiller l'écran, mise en veille, luminosité, couleur de nuit."
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Show notifications and questions, do not disturb."
+msgstr "Afficher des notifications et des questions, ne pas déranger."
+
+msgid "Typing"
+msgstr "Saisie"
+
+msgid "Type text and press keys."
+msgstr "Saisir du texte et appuyer sur des touches."
+
+msgid "Capability"
+msgstr "Capacité"
+
+msgid "Provider"
+msgstr "Fournisseur"
+
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "Provider for {}"
+msgstr "Fournisseur pour {}"
+
+msgid "Remote control"
+msgstr "Contrôle à distance"
+
+msgid "Kai types and presses keys through the desktop's RemoteDesktop portal where KWin's fake input is not granted. The permission lasts until it is forgotten here; revoking Kai in System Settings does not end it."
+msgstr "Kai saisit du texte et appuie sur des touches via le portail RemoteDesktop du bureau quand la saisie simulée de KWin n'est pas accordée. L'autorisation dure jusqu'à ce qu'elle soit oubliée ici ; révoquer Kai dans la Configuration du système n'y met pas fin."
+
+msgid "Forget remote-control permission"
+msgstr "Oublier l'autorisation de contrôle à distance"
+
+msgid "Forget the remote-control permission?"
+msgstr "Oublier l'autorisation de contrôle à distance ?"
+
+msgid "Kai deletes the portal's stored permission. The next time it types or presses keys through the portal, the desktop asks you again."
+msgstr "Kai supprime l'autorisation enregistrée du portail. La prochaine fois qu'il saisira du texte ou appuiera sur des touches via le portail, le bureau vous redemandera."
+
+msgid "Forget"
+msgstr "Oublier"
+
+msgid "Keep it"
+msgstr "La garder"
+
+msgid "Asking Kai whether a remote-control permission is stored…"
+msgstr "Kai vérifie si une autorisation de contrôle à distance est enregistrée…"
+
+msgid "A remote-control permission is stored: the portal lets Kai type without asking."
+msgstr "Une autorisation de contrôle à distance est enregistrée : le portail laisse Kai saisir sans demander."
+
+msgid "No remote-control permission is stored: the desktop asks the next time Kai types through the portal."
+msgstr "Aucune autorisation de contrôle à distance n'est enregistrée : le bureau demandera la prochaine fois que Kai saisira via le portail."
+
+msgid "No setting matches."
+msgstr "Aucun paramètre ne correspond."
+
+#. Personality.
+msgid "How Kai talks: its manner and how long its answers are. The profiles are lmgw's, the same as in lmgw's chat."
+msgstr "Comment Kai parle : son ton et la longueur de ses réponses. Les profils appartiennent à lmgw, ce sont les mêmes que dans le chat de lmgw."
+
+msgid "Kai's conversation could not be read: "
+msgstr "La conversation de Kai n'a pas pu être lue : "
+
+msgid "Kai talks with the profile "
+msgstr "Kai parle avec le profil "
+
+msgid "To switch: the tray menu's Personality, or just ask Kai. Editing a profile below changes it for every conversation that uses it."
+msgstr "Pour changer : Personnalité dans le menu de la barre système, ou demandez-le simplement à Kai. Modifier un profil ci-dessous le change pour toutes les conversations qui l'utilisent."
+
+msgid "Kai is not paired with lmgw"
+msgstr "Kai n'est pas associé à lmgw"
+
+msgid "no profile: lmgw lists none yet"
+msgstr "aucun profil : lmgw n'en liste encore aucun"
+
+msgid "folder {}"
+msgstr "dossier {}"
+
+msgid "Kai's folder is not found yet"
+msgstr "le dossier de Kai n'est pas encore trouvé"
+
+msgid "conversation #{}"
+msgstr "conversation n° {}"
+
+msgid "no conversation yet (Preview and Test act as a new one)"
+msgstr "pas encore de conversation (Aperçu et Test font comme si c'en était une nouvelle)"
+
+msgid "model {}"
+msgstr "modèle {}"
+
+msgid "no model chosen for the folder (lmgw's default)"
+msgstr "aucun modèle choisi pour le dossier (celui par défaut de lmgw)"
+
+msgid "English"
+msgstr "anglais"
+
+msgid "German"
+msgstr "allemand"
+
+msgid "French"
+msgstr "français"
+
+msgid "Spanish"
+msgstr "espagnol"
+
+msgid "Kai Settings"
+msgstr "Paramètres de Kai"
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "At least {}{}."
+msgstr "Au moins {}{}."
+
+msgid "At most {}{}."
+msgstr "Au plus {}{}."
+
+msgid "On"
+msgstr "Activé"
+
+msgid "Not set"
+msgstr "Non défini"
+
+msgid "Give this computer's conversation a name, or choose the shared one."
+msgstr "Donnez un nom à la conversation de cet ordinateur, ou choisissez la conversation partagée."
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Applies after Kai restarts"
+msgstr "S'applique après le redémarrage de Kai"
+
+msgid "These settings apply after Kai restarts: {}."
+msgstr "Ces paramètres s'appliquent après le redémarrage de Kai : {}."
+
+msgid "Forgotten"
+msgstr "Oubliée"
+
+msgid "None was stored"
+msgstr "Aucune n'était enregistrée"
+
+msgid "Restarting…"
+msgstr "Redémarrage…"
+
+msgid "Restart Kai now"
+msgstr "Redémarrer Kai maintenant"
+
+msgid "How Kai behaves on this computer; a change is saved as you make it"
+msgstr "Le comportement de Kai sur cet ordinateur ; chaque modification est enregistrée aussitôt"
+
+msgid "Find a setting"
+msgstr "Chercher un paramètre"
+
+msgid "Advanced ({})"
+msgstr "Avancé ({})"
+
+msgid "Now using “{}”"
+msgstr "Utilise maintenant « {} »"
+
+msgid "{} in Kai's config.toml"
+msgstr "{} dans le config.toml de Kai"
+
+msgid "Remove your value: the default applies again"
+msgstr "Retirer votre valeur : la valeur par défaut s'applique de nouveau"
+
+msgid "Waiting for its model in lmgw. Kai shows the steps."
+msgstr "En attente de son modèle dans lmgw. Kai montre les étapes."
+
+msgid "{} (not present)"
+msgstr "{} (absent)"
+
+msgid "This computer and your Kai phones continue the conversation “{}”."
+msgstr "Cet ordinateur et vos téléphones Kai poursuivent la conversation « {} »."
+
+msgid "Shared with your other Kai apps"
+msgstr "Partagée avec vos autres applications Kai"
+
+msgid "Only on this computer"
+msgstr "Seulement sur cet ordinateur"
+
+msgid "A conversation of its own, which your other Kai apps do not continue."
+msgstr "Une conversation à part, que vos autres applications Kai ne poursuivent pas."
+
+msgid "Conversation name"
+msgstr "Nom de la conversation"
+
+msgid "Use this conversation"
+msgstr "Utiliser cette conversation"
+
+msgid "A new conversation needs its model picked in lmgw's dashboard the first time; Kai then shows you the steps."
+msgstr "Pour une nouvelle conversation, il faut choisir son modèle dans le tableau de bord de lmgw la première fois ; Kai vous montre alors les étapes."
+
+msgid "Kai's own key"
+msgstr "La clé de Kai"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "Trusted callers"
+msgstr "Appelants de confiance"
+
+msgid "Any caller"
+msgstr "N'importe quel appelant"
+
+msgid "The language of the tray, the dialogs, the notifications and this window."
+msgstr "La langue de la barre système, des dialogues, des notifications et de cette fenêtre."
+
+msgid "Kai's conversation lives in an lmgw Chat folder; a change switches to it at once."
+msgstr "La conversation de Kai se trouve dans un dossier Chat de lmgw ; une modification y bascule aussitôt."
+
+msgid "Voice"
+msgstr "Voix"
+
+msgid "Listen when Kai starts"
+msgstr "Écouter au démarrage de Kai"
+
+msgid "Kai begins listening as soon as it starts; when off, you switch listening on yourself."
+msgstr "Kai commence à écouter dès son démarrage ; sinon, vous activez l'écoute vous-même."
+
+msgid "Listening mode"
+msgstr "Mode d'écoute"
+
+msgid "Automatic notices when you stop talking; push-to-talk sends audio only while the talk key is held."
+msgstr "Automatique détecte quand vous cessez de parler ; push-to-talk n'envoie l'audio que tant que la touche de parole est maintenue."
+
+msgid "Push-to-talk"
+msgstr "Push-to-talk"
+
+msgid "Conversation mode timeout"
+msgstr "Délai du mode conversation"
+
+msgid "Conversation mode ends after this long without speech; 0 never ends it by silence."
+msgstr "Le mode conversation se termine après ce délai sans parole ; 0 ne le termine jamais pour cause de silence."
+
+msgid "Keep a hold-to-talk session open"
+msgstr "Garder ouverte une session maintenir-pour-parler"
+
+msgid "With listening off, a session you opened by holding the key closes this long after the reply."
+msgstr "Écoute désactivée, une session ouverte en maintenant la touche se ferme ce délai après la réponse."
+
+msgid "Talk key hold time"
+msgstr "Durée de maintien de la touche de parole"
+
+msgid "A shorter press toggles listening; a longer hold talks."
+msgstr "Un appui plus court bascule l'écoute ; un maintien plus long parle."
+
+msgid "Stuck key guard"
+msgstr "Protection contre une touche bloquée"
+
+msgid "A hold that lasts longer is treated as a stuck key and its audio is dropped."
+msgstr "Un maintien plus long est traité comme une touche bloquée et son audio est abandonné."
+
+msgid "Register global shortcuts"
+msgstr "Enregistrer les raccourcis globaux"
+
+msgid "When off, Kai registers no keyboard shortcuts with Plasma."
+msgstr "Désactivé, Kai n'enregistre aucun raccourci clavier auprès de Plasma."
+
+msgid "Connect timeout"
+msgstr "Délai de connexion"
+
+msgid "Audio spoken while the voice session connects is kept this long, then the connect is given up."
+msgstr "L'audio dit pendant la connexion de la session vocale est gardé ce délai, puis la connexion est abandonnée."
+
+msgid "Wait at quit"
+msgstr "Attente à la fermeture"
+
+msgid "How long Kai waits for lmgw to take the session's end when it quits."
+msgstr "Combien de temps Kai attend, en quittant, que lmgw prenne en compte la fin de la session."
+
+msgid "Keep-alive interval"
+msgstr "Intervalle de maintien"
+
+msgid "Kai pings the voice connection this often; two silent intervals end it."
+msgstr "Kai sonde la connexion vocale à cet intervalle ; deux intervalles sans réponse y mettent fin."
+
+msgid "Outgoing audio buffer"
+msgstr "Tampon audio sortant"
+
+msgid "Microphone audio queued for lmgw; at least as long as the connect timeout."
+msgstr "L'audio du micro en attente pour lmgw ; au moins aussi long que le délai de connexion."
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Echo handling"
+msgstr "Gestion de l'écho"
+
+msgid "How Kai keeps its own voice out of the microphone. Half duplex ignores the microphone while Kai speaks."
+msgstr "Comment Kai empêche sa propre voix d'entrer dans le micro. Le semi-duplex ignore le micro pendant que Kai parle."
+
+msgid "Input device cancels echo"
+msgstr "Le périphérique d'entrée supprime l'écho"
+
+msgid "Kai cancels echo"
+msgstr "Kai supprime l'écho"
+
+msgid "Headphones"
+msgstr "Casque"
+
+msgid "Half duplex"
+msgstr "Semi-duplex"
+
+msgid "The microphone Kai listens with; the tray's menu picks it too."
+msgstr "Le micro avec lequel Kai écoute ; le menu de la barre système le choisit aussi."
+
+msgid "System default"
+msgstr "Par défaut du système"
+
+msgid "The speaker Kai talks through; the tray's menu picks it too."
+msgstr "Le haut-parleur par lequel Kai parle ; le menu de la barre système le choisit aussi."
+
+msgid "Microphone buffer"
+msgstr "Tampon du micro"
+
+msgid "Microphone audio held before it is dropped."
+msgstr "L'audio du micro gardé avant d'être abandonné."
+
+msgid "Playback buffer"
+msgstr "Tampon de lecture"
+
+msgid "Reply audio handed ahead to the speaker."
+msgstr "L'audio de réponse transmis d'avance au haut-parleur."
+
+msgid "Interruption wait"
+msgstr "Attente lors d'une interruption"
+
+msgid "How long an interruption waits for playback to stop."
+msgstr "Combien de temps une interruption attend l'arrêt de la lecture."
+
+msgid "Retry PipeWire every"
+msgstr "Réessayer PipeWire toutes les"
+
+msgid "While PipeWire cannot be reached, Kai tries again this often."
+msgstr "Tant que PipeWire est injoignable, Kai réessaie à cet intervalle."
+
+msgid "Echo canceller start timeout"
+msgstr "Délai de démarrage de l'annulateur d'écho"
+
+msgid "How long Kai waits for its echo canceller to come up."
+msgstr "Combien de temps Kai attend que son annulateur d'écho soit prêt."
+
+msgid "Device restore timeout"
+msgstr "Délai de restauration des périphériques"
+
+msgid "How long Kai waits for PipeWire to restore the default devices."
+msgstr "Combien de temps Kai attend que PipeWire restaure les périphériques par défaut."
+
+msgid "Voice ring"
+msgstr "Anneau vocal"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Where the voice ring sits on the screen."
+msgstr "Où se place l'anneau vocal à l'écran."
+
+msgid "Distance from the edge"
+msgstr "Distance au bord"
+
+msgid "Space between the ring and the screen edges it sits at."
+msgstr "L'espace entre l'anneau et les bords de l'écran où il se place."
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "The ring's square size."
+msgstr "La taille carrée de l'anneau."
+
+msgid "Screen"
+msgstr "Écran"
+
+msgid "Which screen the ring shows on; by default the one KWin has active."
+msgstr "L'écran où s'affiche l'anneau ; par défaut celui que KWin a d'actif."
+
+msgid "Active screen"
+msgstr "Écran actif"
+
+msgid "Show above fullscreen windows"
+msgstr "Afficher au-dessus des fenêtres plein écran"
+
+msgid "When off, fullscreen windows cover the ring."
+msgstr "Désactivé, les fenêtres plein écran couvrent l'anneau."
+
+msgid "Which screen overlays show on; by default the one KWin has active at each show."
+msgstr "L'écran où s'affichent les superpositions ; par défaut celui que KWin a d'actif à chaque affichage."
+
+msgid "Fetch from local network addresses"
+msgstr "Récupérer depuis des adresses du réseau local"
+
+msgid "When off, pictures and weather are never fetched from this computer or your local network."
+msgstr "Désactivé, les images et la météo ne sont jamais récupérées depuis cet ordinateur ou votre réseau local."
+
+msgid "Where it shows when the call names no position."
+msgstr "Où elle s'affiche quand l'appel ne précise aucune position."
+
+msgid "Text overlay"
+msgstr "Superposition de texte"
+
+msgid "Space between it and the screen edges it sits at."
+msgstr "L'espace entre elle et les bords de l'écran où elle se place."
+
+msgid "Width"
+msgstr "Largeur"
+
+msgid "Fitted to the screen when it is larger."
+msgstr "Ajustée à l'écran si elle est plus grande."
+
+msgid "Height"
+msgstr "Hauteur"
+
+msgid "0 makes it as tall as its text (longer text scrolls)."
+msgstr "0 la rend aussi haute que son texte (un texte plus long défile)."
+
+msgid "Hide after"
+msgstr "Masquer après"
+
+msgid "How long it stays up; 0 keeps it until it is hidden."
+msgstr "Combien de temps elle reste affichée ; 0 la garde jusqu'à ce qu'elle soit masquée."
+
+msgid "Takes clicks"
+msgstr "Reçoit les clics"
+
+msgid "When off, clicks go through to the window below."
+msgstr "Désactivé, les clics passent à la fenêtre en dessous."
+
+msgid "Web overlay"
+msgstr "Superposition web"
+
+msgid "This kind cannot measure its content, so it needs a height."
+msgstr "Ce type ne peut pas mesurer son contenu ; il lui faut donc une hauteur."
+
+msgid "Picture overlay"
+msgstr "Superposition d'image"
+
+msgid "Emote overlay"
+msgstr "Superposition d'émoticône"
+
+msgid "Weather card"
+msgstr "Carte météo"
+
+msgid "App views"
+msgstr "Vues d'application"
+
+msgid "Show app views by themselves"
+msgstr "Afficher les vues d'application d'elles-mêmes"
+
+msgid "A tool call in Kai's conversation that has a view shows it on its own; when off, only on request."
+msgstr "Un appel d'outil de la conversation de Kai qui a une vue l'affiche de lui-même ; désactivé, seulement sur demande."
+
+msgid "{}"
+msgstr "{}"
+
+msgid "A saved place for the weather card, as latitude,longitude."
+msgstr "Un lieu enregistré pour la carte météo, en latitude,longitude."
+
+msgid "Show timeout"
+msgstr "Délai d'affichage"
+
+msgid "How long an overlay may take to appear before the call fails."
+msgstr "Le temps qu'une superposition peut mettre à apparaître avant que l'appel échoue."
+
+msgid "Unresponsive after"
+msgstr "Ne répond plus après"
+
+msgid "An overlay page that does not answer Kai's ping this long is closed."
+msgstr "Une page de superposition qui ne répond pas au ping de Kai pendant ce délai est fermée."
+
+msgid "Largest picture"
+msgstr "Image la plus grande"
+
+msgid "The most a picture may download or unpack to."
+msgstr "La taille maximale qu'une image peut télécharger ou décompresser."
+
+msgid "Fetch timeout"
+msgstr "Délai de récupération"
+
+msgid "The whole deadline of a picture or weather fetch."
+msgstr "Le délai total de récupération d'une image ou de la météo."
+
+msgid "Largest app message"
+msgstr "Message d'application le plus grand"
+
+msgid "The most one message of an app view, or lmgw's answer to it, may be."
+msgstr "La taille maximale d'un message d'une vue d'application, ou de la réponse de lmgw."
+
+msgid "App view requests at once"
+msgstr "Requêtes simultanées d'une vue d'application"
+
+msgid "The most requests one app view may have waiting."
+msgstr "Le nombre maximal de requêtes en attente pour une vue d'application."
+
+msgid "Approvals"
+msgstr "Approbations"
+
+msgid "Where the approval card sits on the overlays' screen."
+msgstr "Où se place la carte d'approbation sur l'écran des superpositions."
+
+msgid "Space between the card and the screen edges it sits at."
+msgstr "L'espace entre la carte et les bords de l'écran où elle se place."
+
+msgid "The card's width; its height follows its content."
+msgstr "La largeur de la carte ; sa hauteur suit son contenu."
+
+msgid "Spoken phrases that approve"
+msgstr "Phrases prononcées qui approuvent"
+
+msgid "One phrase per line; your whole answer must be one of them. Empty restores the defaults."
+msgstr "Une phrase par ligne ; votre réponse entière doit être l'une d'elles. Vide rétablit les valeurs par défaut."
+
+msgid "Spoken phrases that decline"
+msgstr "Phrases prononcées qui refusent"
+
+msgid "One phrase per line, none of them also an approving one. Empty restores the defaults."
+msgstr "Une phrase par ligne, aucune n'étant aussi une phrase d'approbation. Vide rétablit les valeurs par défaut."
+
+msgid "Arming delay"
+msgstr "Délai d'armement"
+
+msgid "The card takes no key, click or spoken answer until this long has passed without input."
+msgstr "La carte n'accepte ni touche, ni clic, ni réponse vocale tant que ce délai ne s'est pas écoulé sans saisie."
+
+msgid "Speech level"
+msgstr "Niveau de parole"
+
+msgid "How loud a spoken answer must be to count as speech."
+msgstr "Le volume qu'une réponse vocale doit atteindre pour compter comme parole."
+
+msgid "Speech needed"
+msgstr "Parole nécessaire"
+
+msgid "How much speech a spoken answer needs before it is sent; 0 skips the check."
+msgstr "La quantité de parole nécessaire avant l'envoi d'une réponse vocale ; 0 saute la vérification."
+
+msgid "Who looks at screenshots"
+msgstr "Qui regarde les captures d'écran"
+
+msgid "With the look helper, the calling model needs no vision and gets the screenshot as text."
+msgstr "Avec l'assistant de vision, le modèle appelant n'a pas besoin de vision et reçoit la capture sous forme de texte."
+
+msgid "The calling model"
+msgstr "Le modèle appelant"
+
+msgid "Model for looking at the screen"
+msgstr "Modèle pour regarder l'écran"
+
+msgid "An lmgw alias with vision; empty uses the Kai conversation's model."
+msgstr "Un alias lmgw doté de vision ; vide utilise le modèle de la conversation de Kai."
+
+msgid "The conversation's model"
+msgstr "Le modèle de la conversation"
+
+msgid "Model for finding things"
+msgstr "Modèle pour trouver des choses"
+
+msgid "An lmgw alias; empty uses the Kai conversation's model."
+msgstr "Un alias lmgw ; vide utilise le modèle de la conversation de Kai."
+
+msgid "Most turns per task"
+msgstr "Tours maximum par tâche"
+
+msgid "A helper task stops as partial after this many model turns; 0 sets no limit."
+msgstr "Une tâche d'assistant s'arrête, partielle, après ce nombre de tours du modèle ; 0 ne fixe aucune limite."
+
+msgid "Routines and jobs"
+msgstr "Routines et tâches"
+
+msgid "Model that writes routines"
+msgstr "Modèle qui écrit les routines"
+
+msgid "An lmgw alias, ideally a capable coding model; empty uses the Kai conversation's model."
+msgstr "Un alias lmgw, idéalement un bon modèle de programmation ; vide utilise le modèle de la conversation de Kai."
+
+msgid "Stop a run after"
+msgstr "Arrêter une exécution après"
+
+msgid "A routine started from the tray or a key is stopped after this long; 0 lets it run."
+msgstr "Une routine lancée depuis la barre système ou une touche est arrêtée après ce délai ; 0 la laisse tourner."
+
+msgid "Routine {}"
+msgstr "Routine {}"
+
+msgid "Switch routines on from the tray's Routines menu, which shows them in full first."
+msgstr "Activez les routines depuis le menu Routines de la barre système, qui les montre d'abord en entier."
+
+msgid "Quiet time before a result is spoken"
+msgstr "Temps calme avant d'annoncer un résultat"
+
+msgid "A finished job's result waits until nothing else has gone on this long."
+msgstr "Le résultat d'une tâche terminée attend que rien d'autre ne se soit passé pendant ce délai."
+
+msgid "Keep unconfirmed results"
+msgstr "Garder les résultats non confirmés"
+
+msgid "A finished job lmgw never confirmed is dropped after this long; 0 keeps it until Kai quits."
+msgstr "Une tâche terminée jamais confirmée par lmgw est abandonnée après ce délai ; 0 la garde jusqu'à ce que Kai quitte."
+
+msgid "Reading and running"
+msgstr "Lecture et exécution"
+
+msgid "Terminal for terminal apps"
+msgstr "Terminal pour les applications en terminal"
+
+msgid "The command that runs an app needing a terminal, one word per line (konsole, -e); empty uses Plasma's terminal."
+msgstr "La commande qui lance une application nécessitant un terminal, un mot par ligne (konsole, -e) ; vide utilise le terminal de Plasma."
+
+msgid "Most files found"
+msgstr "Fichiers trouvés au maximum"
+
+msgid "The most matches a file search returns; 0 returns every match. The result says when there were more."
+msgstr "Le nombre maximal de résultats d'une recherche de fichiers ; 0 les renvoie tous. Le résultat indique s'il y en avait davantage."
+
+msgid "Switch accessibility on"
+msgstr "Activer l'accessibilité"
+
+msgid "Reading a window needs the desktop's accessibility switched on; Kai puts it back after."
+msgstr "Lire une fenêtre nécessite l'accessibilité du bureau ; Kai la remet ensuite comme avant."
+
+msgid "During conversation mode and reads"
+msgstr "Pendant le mode conversation et les lectures"
+
+msgid "Only while reading a window"
+msgstr "Seulement pendant la lecture d'une fenêtre"
+
+msgid "Never"
+msgstr "Jamais"
+
+msgid "Wait for an app to join"
+msgstr "Attendre qu'une application se joigne"
+
+msgid "After switching accessibility on, how long a read waits for the window's app."
+msgstr "Après l'activation de l'accessibilité, combien de temps une lecture attend l'application de la fenêtre."
+
+msgid "Parallel accessibility calls"
+msgstr "Appels d'accessibilité en parallèle"
+
+msgid "Calls in flight at once while reading a window; 0 sets no limit."
+msgstr "Appels simultanés pendant la lecture d'une fenêtre ; 0 ne fixe aucune limite."
+
+msgid "Command time limit"
+msgstr "Limite de temps des commandes"
+
+msgid "Stops a command sooner than its call's own deadline; 0 sets no limit of its own."
+msgstr "Arrête une commande avant l'échéance de son appel ; 0 ne fixe aucune limite propre."
+
+msgid "Command output limit"
+msgstr "Limite de sortie des commandes"
+
+msgid "Cuts a command's output sooner than the link's own limit; 0 sets no limit of its own."
+msgstr "Coupe la sortie d'une commande avant la limite du lien ; 0 ne fixe aucune limite propre."
+
+msgid "Trust"
+msgstr "Confiance"
+
+msgid "Callers treated like you for read-only tools and overlays, one per line: a kind and the name lmgw shows for it, such as device:phone, key:laptop, agent:helper, routine:morning or app:notes; or cli."
+msgstr "Appelants traités comme vous pour les outils en lecture seule et les superpositions, un par ligne : un type et le nom que lmgw lui donne, comme device:phone, key:laptop, agent:helper, routine:morning ou app:notes ; ou cli."
+
+msgid "Trusted approvers"
+msgstr "Approbateurs de confiance"
+
+msgid "One per line, kind:name; an approval they give in a thread is not asked again."
+msgstr "Un par ligne, type:nom ; une approbation qu'ils donnent dans un fil n'est pas redemandée."
+
+msgid "Offer configuration tools"
+msgstr "Proposer les outils de configuration"
+
+msgid "Lets you and Kai's own key read and change these settings by tool call."
+msgstr "Vous permet, ainsi qu'à la clé de Kai, de lire et modifier ces paramètres par appel d'outil."
+
+msgid "Let configuration tools widen trust"
+msgstr "Laisser les outils de configuration étendre la confiance"
+
+msgid "When off, the configuration tools cannot add trusted callers or approvers or switch themselves on."
+msgstr "Désactivé, les outils de configuration ne peuvent ni ajouter d'appelants ou d'approbateurs de confiance, ni s'activer eux-mêmes."
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "Check for updates in the background"
+msgstr "Rechercher les mises à jour en arrière-plan"
+
+msgid "When off, only the tray's Check for Updates looks."
+msgstr "Désactivé, seul « Rechercher des mises à jour » de la barre système vérifie."
+
+msgid "First check after start"
+msgstr "Première vérification après le démarrage"
+
+msgid "How long after the start the first background check runs."
+msgstr "Combien de temps après le démarrage la première vérification en arrière-plan s'exécute."
+
+msgid "Check every"
+msgstr "Vérifier toutes les"
+
+msgid "How often the background check runs after the first."
+msgstr "La fréquence de la vérification en arrière-plan après la première."
+
+msgid "Download timeout"
+msgstr "Délai de téléchargement"
+
+msgid "How long the update feed may stay silent during a check or download."
+msgstr "Combien de temps le flux de mises à jour peut rester muet pendant une vérification ou un téléchargement."
+
+msgid "Connection"
+msgstr "Connexion"
+
+msgid "Address from an old pairing"
+msgstr "Adresse d'une ancienne association"
+
+msgid "Written by a pairing from before encrypted links; pairing again removes it."
+msgstr "Écrite par une association antérieure aux liens chiffrés ; une nouvelle association la retire."
+
+msgid "Longest reconnect wait"
+msgstr "Attente de reconnexion la plus longue"
+
+msgid "After a drop Kai reconnects after 1 s, doubling the wait up to this."
+msgstr "Après une coupure, Kai se reconnecte au bout de 1 s, en doublant l'attente jusqu'à cette valeur."
+
+msgid "Answer timeout"
+msgstr "Délai de réponse"
+
+msgid "How long lmgw may take to answer the feed and send its first bytes."
+msgstr "Le temps que lmgw peut mettre à répondre au flux et à envoyer ses premiers octets."
+
+msgid "Try the next address after"
+msgstr "Essayer l'adresse suivante après"
+
+msgid "With several lmgw addresses, how long one may take before the next is tried beside it; 0 tries all at once."
+msgstr "Avec plusieurs adresses lmgw, le temps qu'une adresse peut prendre avant que la suivante soit essayée en parallèle ; 0 les essaie toutes à la fois."
+
+msgid "Tool link keep-alive"
+msgstr "Maintien du lien d'outils"
+
+msgid "Kai pings its tool link to lmgw this often; two silent intervals end it."
+msgstr "Kai sonde son lien d'outils vers lmgw à cet intervalle ; deux intervalles sans réponse y mettent fin."
+
+msgid "Largest tool message"
+msgstr "Message d'outil le plus grand"
+
+msgid "Used only with an lmgw that announces no limit; 0 sets none."
+msgstr "Utilisé seulement avec un lmgw qui n'annonce aucune limite ; 0 n'en fixe aucune."
+
+msgid "Largest tool frame"
+msgstr "Trame d'outil la plus grande"
+
+msgid "Used only with an lmgw that announces no limit; 0 sets none (not both 0)."
+msgstr "Utilisé seulement avec un lmgw qui n'annonce aucune limite ; 0 n'en fixe aucune (pas les deux à 0)."
+
+msgid "Largest Personality request"
+msgstr "Requête Personnalité la plus grande"
+
+msgid "The most a request of this window's Personality page, or lmgw's answer, may be; 0 sets no limit."
+msgstr "La taille maximale d'une requête de la page Personnalité de cette fenêtre, ou de la réponse de lmgw ; 0 ne fixe aucune limite."
+
+msgid "Personality request timeout"
+msgstr "Délai des requêtes Personnalité"
+
+msgid "How long lmgw may take to answer this window's Personality page; 0 leaves it to lmgw."
+msgstr "Le temps que lmgw peut mettre à répondre à la page Personnalité de cette fenêtre ; 0 laisse lmgw décider."
+
+msgid "Retry the wallet every"
+msgstr "Réessayer le portefeuille toutes les"
+
+msgid "While the wallet is locked or fails, Kai checks again this often."
+msgstr "Tant que le portefeuille est verrouillé ou en échec, Kai revérifie à cet intervalle."
+
+msgid "Wallet timeout"
+msgstr "Délai du portefeuille"
+
+msgid "How long one wallet call may take."
+msgstr "Le temps que peut prendre un appel au portefeuille."
+
+msgid "Pairing link handoff timeout"
+msgstr "Délai de transmission du lien d'association"
+
+msgid "How long a pairing link opened from the browser waits for Kai to take it."
+msgstr "Combien de temps un lien d'association ouvert depuis le navigateur attend que Kai le prenne."
+
+msgid "Desktop call timeout"
+msgstr "Délai des appels au bureau"
+
+msgid "How long one session-bus call may take, such as a notification."
+msgstr "Le temps que peut prendre un appel au bus de session, comme une notification."
+
+msgid "“{}”"
+msgstr "« {} »"
+
+msgid "Wait for an element's actions"
+msgstr "Attente des actions d'un élément"
+
+msgid "An element whose actions are not ready when Kai first asks (Firefox's links and buttons, sometimes) is asked again this long after, before a press gives up on it."
+msgstr "Un élément dont les actions ne sont pas prêtes lorsque Kai le demande la première fois (cela arrive avec les liens et les boutons de Firefox) est redemandé après ce délai, avant qu'un appui n'abandonne."
+
+msgid "Firefox"
+msgstr "Firefox"
+
+msgid "Kai may act in Firefox without asking"
+msgstr "Kai peut agir dans Firefox sans demander"
+
+msgid "Kai's tools that switch tabs, act on pages and read aloud run unasked for you and trusted callers (attaching a file is still asked about), and the tools made for using Firefox by voice are offered; a tool's own setting on the Tools page still wins. Switching this on also turns on announcing what changes on the page, so you hear what Kai does; you can turn that off again below."
+msgstr "Les outils de Kai qui changent d'onglet, agissent sur les pages et lisent à voix haute s'exécutent sans question pour vous et les appelants de confiance (joindre un fichier reste soumis à une question), et les outils prévus pour utiliser Firefox à la voix sont proposés ; le réglage propre à un outil sur la page Outils reste prioritaire. Activer ceci active aussi l'annonce de ce qui change sur la page, pour que vous entendiez ce que fait Kai ; vous pouvez la désactiver plus bas."
+
+msgid "Act in background tabs without asking"
+msgstr "Agir sans demander dans les onglets en arrière-plan"
+
+msgid "Kai's tools that act on a page follow their setting on every tab; when off, they do so only on the tab in front of you that you brought there yourself, and ask elsewhere."
+msgstr "Les outils de Kai qui agissent sur une page suivent leur réglage dans tous les onglets ; désactivé, ils ne le font que dans l'onglet devant vous que vous avez amené là vous-même, et demandent ailleurs."
+
+msgid "Pointing ring"
+msgstr "Anneau de désignation"
+
+msgid "When Kai points at something on a page to ask \"this one?\", the ring shows this long and fades out over its last third."
+msgstr "Quand Kai désigne quelque chose sur une page pour demander « celui-ci ? », l'anneau reste visible pendant ce temps et s'efface sur son dernier tiers."
+
+msgid "PDF reading time limit"
+msgstr "Délai maximal de lecture d'un PDF"
+
+msgid "Kai reads a PDF's text with poppler's pdftotext; a PDF that takes longer is given up and the tool says so."
+msgstr "Kai lit le texte d'un PDF avec pdftotext de poppler ; un PDF qui prend plus de temps est abandonné, et l'outil le dit."
+
+msgid "PDF text limit"
+msgstr "Limite de texte d'un PDF"
+
+msgid "The most text Kai takes from one PDF; a PDF whose text is longer (a broken or hostile one can be far longer than the file) is given up and the tool says so."
+msgstr "Au plus cette quantité de texte est tirée d'un PDF ; un PDF dont le texte dépasse cela (un PDF défectueux ou hostile peut en contenir bien plus que sa taille) est abandonné, et l'outil le dit."
+
+msgid "PDF reading memory limit"
+msgstr "Limite de mémoire pour la lecture d'un PDF"
+
+msgid "The memory pdftotext may use for one PDF; a PDF that needs more is given up and the tool says so, instead of the system running out of memory."
+msgstr "Mémoire que pdftotext peut utiliser pour un PDF ; un PDF qui en demande plus est abandonné, et l'outil le dit, au lieu que le système manque de mémoire."
+
+msgid "Ask before committing"
+msgstr "Demander avant de valider"
+
+msgid "Kai asks you before it presses or submits something whose name or form holds one of the words below, before it sends a form to another site, and before it goes to a site your history has never seen; the page's writes right after each action wait for your answer, with what they send."
+msgstr "Kai vous demande avant d'appuyer ou d'envoyer quelque chose dont le nom ou le formulaire contient l'un des mots ci-dessous, avant d'envoyer un formulaire vers un autre site et avant d'aller sur un site que votre historique n'a jamais vu ; ce que la page envoie juste après chaque action attend votre réponse, avec son contenu."
+
+msgid "Words that ask"
+msgstr "Mots qui déclenchent la question"
+
+msgid "One per line, case ignored. A word of four or more letters matches anywhere in what the element says, also inside a word, so a stem covers its forms and compounds (bestell: Bestellung, zahlungspflichtig bestellen); a shorter one only where a word starts (buy in QuickBuy, not in Ebuy)."
+msgstr "Un par ligne, la casse est ignorée. Un mot d'au moins quatre lettres correspond n'importe où dans ce que dit l'élément, même à l'intérieur d'un mot, si bien qu'un radical couvre ses formes et ses composés (bestell : Bestellung, zahlungspflichtig bestellen) ; un mot plus court seulement en début de mot (buy dans QuickBuy, pas dans Ebuy)."
+
+msgid "Watch the page's requests for"
+msgstr "Surveiller les requêtes de la page pendant"
+
+msgid "How long after an action the page's requests that send or change something wait for your answer; 0 watches only what the action itself sends."
+msgstr "Combien de temps après une action les requêtes de la page qui envoient ou modifient quelque chose attendent votre réponse ; 0 ne surveille que ce que l'action elle-même envoie."
+
+msgid "Kai's keys settle for"
+msgstr "Les touches de Kai s'apaisent pendant"
+
+msgid "After Kai types or presses keys through the desktop, Firefox still counts input as Kai's for this long, for keys still on their way, so they never pass for yours."
+msgstr "Après que Kai a tapé ou appuyé sur des touches via le bureau, Firefox compte encore les saisies comme celles de Kai pendant ce temps, pour les touches encore en chemin, afin qu'elles ne passent jamais pour les vôtres."
+
+msgid "A tab settles on screen for"
+msgstr "Un onglet se stabilise à l'écran pendant"
+
+msgid "While some site is kept from Kai, a Firefox window whose tab in front changed this recently, or is still loading, counts as showing a site Kai cannot tell when Kai takes a screenshot of the desktop: the window may still show the page before. Such a window is blanked out, or not captured."
+msgstr "Tant qu'un site est tenu à l'écart de Kai, une fenêtre de Firefox dont l'onglet au premier plan vient de changer, ou charge encore, compte comme montrant un site que Kai ne peut pas identifier lors d'une capture du bureau : la fenêtre affiche peut-être encore la page précédente. Une telle fenêtre est masquée, ou n'est pas capturée."
+
+msgid "Real key presses"
+msgstr "Appuis de touche réels"
+
+msgid "Kai presses Enter or Space through the desktop, with Firefox in front, where a page takes only a real key (a link that opens a new window, a media or full-screen control); every press that way helps on sites that ignore Kai's synthetic clicks."
+msgstr "Kai appuie sur Entrée ou Espace via le bureau, Firefox au premier plan, là où une page n'accepte qu'une touche réelle (un lien qui ouvre une nouvelle fenêtre, une commande de média ou de plein écran) ; chaque appui de cette façon aide sur les sites qui ignorent les clics synthétiques de Kai."
+
+msgid "When the page needs one"
+msgstr "Quand la page en a besoin"
+
+msgid "For every press"
+msgstr "À chaque appui"
+
+msgid "Announce what changes on the page"
+msgstr "Annoncer ce qui change sur la page"
+
+msgid "Kai says in its own voice what changed in your tab (a page loaded, a dialog opened, an error at a field, what the page reports, a finished download, where the focus went), with no model turn and nothing written into a chat; the page's own words are always said as the page's. Only while Firefox has the focused window or conversation mode is on, never over Kai's own speech. Off by itself: switching on \"Kai may act in Firefox without asking\" turns it on once, and you can turn it off again."
+msgstr "Kai dit de sa propre voix ce qui a changé dans votre onglet (une page chargée, une boîte de dialogue ouverte, une erreur sur un champ, ce que signale la page, un téléchargement terminé, où est allé le focus), sans tour de modèle et sans rien écrire dans une conversation ; les mots de la page sont toujours dits comme étant les siens. Seulement tant que Firefox a la fenêtre focalisée ou que le mode conversation est actif, jamais par-dessus la parole de Kai. Désactivé par défaut : activer « Kai peut agir dans Firefox sans demander » l'active une fois, et vous pouvez le désactiver de nouveau."
+
+msgid "Announcements"
+msgstr "Annonces"
+
+msgid "Wait for a changing region to settle"
+msgstr "Attendre qu'une zone changeante se stabilise"
+
+msgid "A part of the page that changes quickly (a ticker, a countdown) or a field's error is announced once it has been quiet this long, with its latest text only."
+msgstr "Une partie de la page qui change vite (un bandeau, un compte à rebours) ou l'erreur d'un champ est annoncée une fois qu'elle est restée calme pendant ce temps, avec son dernier texte seulement."
+
+msgid "Keep announcements for Kai's look"
+msgstr "Conserver les annonces pour le regard de Kai"
+
+msgid "When a model asks where you are in Firefox, it gets the announcements since it last asked; older ones than this are dropped from that list, which says how many were."
+msgstr "Quand un modèle demande où vous en êtes dans Firefox, il reçoit les annonces depuis sa dernière question ; celles plus anciennes que cela sont retirées de cette liste, qui indique alors combien il y en avait."
+
+msgid "Longest page text to announce"
+msgstr "Texte de page annoncé au plus long"
+
+msgid "The most characters of the page's text one announcement speaks (a whole chat log can change at once); Kai then says how much was left unspoken. 0 speaks all of it. A model asking where you are always gets the whole text."
+msgstr "Nombre maximal de caractères du texte de la page qu'une annonce prononce (tout un journal de conversation peut changer d'un coup) ; Kai dit ensuite ce qui est resté non prononcé. 0 prononce tout. Un modèle qui demande où vous en êtes reçoit toujours le texte entier."
+
+msgid "Drop announcements this old"
+msgstr "Abandonner les annonces plus anciennes que"
+
+msgid "An announcement that could not be spoken this long after the page changed (Kai was speaking, do not disturb was on, the sound system was down) is dropped unspoken when its turn comes; a model asking where you are learns how many were."
+msgstr "Une annonce qui n'a pas pu être prononcée pendant ce temps après le changement de la page (Kai parlait, « Ne pas déranger » était actif, le système sonore était hors service) est abandonnée sans être dite quand son tour vient ; un modèle qui demande où vous en êtes apprend combien il y en avait."
+
+msgid "Speech time limit"
+msgstr "Délai maximal de la synthèse vocale"
+
+msgid "How long lmgw may take to make the speech of one sentence of an announcement or a paragraph, a voice model that has to load first included; past it that speech is given up: a reading pauses and says so. Takes effect at Kai's next start."
+msgstr "Temps que lmgw peut prendre pour produire la voix d'une phrase d'une annonce ou d'un paragraphe, y compris un modèle vocal qui doit d'abord se charger ; au-delà, cette synthèse est abandonnée : une lecture s'interrompt et le dit. Prend effet au prochain démarrage de Kai."
+
+msgid "Quiet time before Kai speaks by itself"
+msgstr "Temps de calme avant que Kai parle de lui-même"
+
+msgid "Announcements and reading aloud start only after nothing else has gone on this long (Kai's reply, your speech, a step of Kai's work), so a short pause between two steps does not start one that the next reply cuts again. Takes effect at Kai's next start."
+msgstr "Les annonces et la lecture à voix haute ne commencent que lorsque rien d'autre ne s'est produit pendant ce temps (une réponse de Kai, votre parole, une étape de son travail), afin qu'une courte pause entre deux étapes n'en déclenche pas une que la réponse suivante coupe aussitôt. Prend effet au prochain démarrage de Kai."
+
+msgid "Echo guard after Kai speaks by itself"
+msgstr "Protection d'écho après que Kai a parlé de lui-même"
+
+msgid "After an announcement or a paragraph stops, the microphone sends silence this long, so its echo cannot become something you said. Speaking while it plays, or within this long, stops it; say what you want after that. Takes effect at Kai's next start."
+msgstr "Après la fin d'une annonce ou d'un paragraphe, le microphone envoie du silence pendant ce temps, pour que son écho ne devienne pas quelque chose que vous auriez dit. Parler pendant sa diffusion, ou dans ce délai, l'interrompt ; dites ensuite ce que vous voulez. Prend effet au prochain démarrage de Kai."
+
+msgid "Sent ahead of the sidebar"
+msgstr "Envoyé d'avance à la barre latérale"
+
+msgid "How much of one answer from lmgw Kai sends Firefox's sidebar before the sidebar has taken it in. Beyond it Kai waits, and reads no more of the answer from lmgw meanwhile, so a large download or a fast stream never piles up in Firefox. 0 sets no limit."
+msgstr "Quantité d'une réponse de lmgw que Kai envoie à la barre latérale de Firefox avant que celle-ci l'ait reçue. Au-delà, Kai attend et ne lit plus la suite de la réponse de lmgw entre-temps, pour qu'un gros téléchargement ou un flux rapide ne s'accumule jamais dans Firefox. 0 ne fixe aucune limite."
+
+msgid "Sidebar"
+msgstr "Barre latérale"
+
+msgid "Join hyphenated words"
+msgstr "Rejoindre les mots coupés"
+
+msgid "Reading aloud joins words broken across lines (infor-mation) and drops soft hyphens and invisible characters."
+msgstr "La lecture à voix haute rejoint les mots coupés en fin de ligne (infor-mation) et supprime les traits d'union conditionnels et les caractères invisibles."
+
+msgid "Reading aloud"
+msgstr "Lecture à voix haute"
+
+msgid "Leave out formatting marks"
+msgstr "Omettre les marques de mise en forme"
+
+msgid "Reading aloud leaves out marks such as **bold**, *italic*, # headings, bullets and table pipes, and reads a link written as [text](address) as its text."
+msgstr "La lecture à voix haute omet les marques telles que **gras**, *italique*, # titres, puces et barres de tableau, et lit un lien écrit [texte](adresse) comme son texte."
+
+msgid "Leave out reference marks"
+msgstr "Omettre les marques de référence"
+
+msgid "Reading aloud leaves out marks such as [23], [12–15], [^1], [citation needed] and [edit]."
+msgstr "La lecture à voix haute omet les marques telles que [23], [12–15], [^1], [citation needed] et [edit]."
+
+msgid "Leave out superscript digits"
+msgstr "Omettre les chiffres en exposant"
+
+msgid "Reading aloud leaves out ¹²³ and the other superscript digits; off by default, since they carry meaning in units such as m² and cm³."
+msgstr "La lecture à voix haute omet ¹²³ et les autres chiffres en exposant ; désactivé par défaut, car ils ont un sens dans des unités comme m² et cm³."
+
+msgid "Leave out web and e-mail addresses"
+msgstr "Omettre les adresses web et e-mail"
+
+msgid "Reading aloud leaves out addresses, which a voice would spell out character by character."
+msgstr "La lecture à voix haute omet les adresses, qu'une voix épellerait caractère par caractère."
+
+msgid "Leave out symbols"
+msgstr "Omettre les symboles"
+
+msgid "Reading aloud leaves out emoji, ★ ▪ • bullets, arrows and box-drawing characters."
+msgstr "La lecture à voix haute omet les émojis, les puces ★ ▪ •, les flèches et les caractères de tracé de cadre."
+
+msgid "Voices for other languages"
+msgstr "Voix pour d'autres langues"
+
+msgid "One per line: a language, lmgw's text-to-speech model for it and optionally one of its voices, such as \"de tts-german\" or \"fr kokoro siwis\" (pt also covers pt-BR). A paragraph in a language without a line is read in Kai's own voice."
+msgstr "Une par ligne : une langue, le modèle de synthèse vocale de lmgw pour elle et, au choix, l'une de ses voix, par exemple \"de tts-german\" ou \"fr kokoro siwis\" (pt couvre aussi pt-BR). Un paragraphe dans une langue sans ligne est lu avec la voix propre de Kai."
+
+msgid "Sites Kai may act on"
+msgstr "Sites sur lesquels Kai peut agir"
+
+msgid "Exceptions to a wider rule below, one site per line: a host such as mail.example, *.example for a domain and its subdomains, or an origin such as https://shop.example:8443; the most specific line decides."
+msgstr "Exceptions à une règle plus large ci-dessous, un site par ligne : un hôte comme mail.example, *.example pour un domaine et ses sous-domaines, ou une origine comme https://shop.example:8443 ; la ligne la plus précise l'emporte."
+
+msgid "Site rules"
+msgstr "Règles par site"
+
+msgid "Sites Kai may only read"
+msgstr "Sites que Kai peut seulement lire"
+
+msgid "One site per line; Kai's tools that act on a page are refused there."
+msgstr "Un site par ligne ; les outils de Kai qui agissent sur une page y sont refusés."
+
+msgid "Sites Kai does not reach"
+msgstr "Sites que Kai n'atteint pas"
+
+msgid "One site per line; no tool of Kai's reads them, acts on them or names their tabs."
+msgstr "Un site par ligne ; aucun outil de Kai ne les lit, n'y agit ni ne nomme leurs onglets."
+
+msgid "Firefox's app scopes"
+msgstr "Portées d'application de Firefox"
+
+msgid "Kai for Firefox links to Kai only from a Firefox whose systemd unit matches one of these, one per line, where * stands for any text and ? for one character; a Firefox started from a terminal runs in the terminal's unit, and Kai's log names a refused one."
+msgstr "Kai pour Firefox ne se relie à Kai que depuis un Firefox dont l'unité systemd correspond à l'une de ces lignes, une par ligne, où * remplace n'importe quel texte et ? un seul caractère ; un Firefox lancé depuis un terminal tourne dans l'unité du terminal, et le journal de Kai nomme celle qui a été refusée."
+
+msgid "Largest request through Kai"
+msgstr "Requête la plus grande via Kai"
+
+msgid "The most a request that Kai forwards to lmgw (this window's Personality page, Firefox's sidebar) may be, and lmgw's answer when Kai takes it whole. An answer that streams (a reply as it is written, the sidebar's live updates) is passed on as it comes and has no such limit. 0 sets no limit."
+msgstr "Taille maximale d'une requête que Kai transmet à lmgw (la page Personnalité de cette fenêtre, la barre latérale de Firefox), et de la réponse de lmgw quand Kai la prend d'un seul tenant. Une réponse en flux (une réponse pendant qu'elle s'écrit, les mises à jour en direct de la barre latérale) est transmise au fil de l'eau et n'a pas de telle limite. 0 ne fixe aucune limite."
+
+msgid "Timeout for requests through Kai"
+msgstr "Délai des requêtes via Kai"
+
+msgid "How long lmgw may take to answer a request that Kai forwards (this window's Personality page, Firefox's sidebar); for an answer that streams, only until it starts, so a long reply or the sidebar's live updates stay open. 0 leaves it to lmgw."
+msgstr "Temps que lmgw peut prendre pour répondre à une requête transmise par Kai (la page Personnalité de cette fenêtre, la barre latérale de Firefox) ; pour une réponse en flux, seulement jusqu'à son début, afin qu'une longue réponse ou les mises à jour en direct de la barre latérale restent ouvertes. 0 laisse cela à lmgw."
+
+msgid "A screenshot of one image, chart or control."
+msgstr "Une capture d'une seule image, d'un graphique ou d'une commande."
+
+msgid "A screenshot of the part of the page you can see."
+msgstr "Une capture de la partie visible de la page."
+
+msgid "A table as lines, each cell with its row and column headers."
+msgstr "Un tableau sous forme de lignes, chaque cellule avec ses en-têtes de ligne et de colonne."
+
+msgid "Add a style sheet"
+msgstr "Ajouter une feuille de style"
+
+msgid "All form fields"
+msgstr "Tous les champs de formulaire"
+
+msgid "All links"
+msgstr "Tous les liens"
+
+msgid "All of the page's text in reading order."
+msgstr "Tout le texte de la page dans l'ordre de lecture."
+
+msgid "Asking Kai whether Kai for Firefox is connected…"
+msgstr "Kai est interrogé pour savoir si Kai pour Firefox est connecté…"
+
+msgid "Attach a file"
+msgstr "Joindre un fichier"
+
+msgid "Back to the tab's previous page."
+msgstr "Retour à la page précédente de l'onglet."
+
+msgid "Brings a tab to the front."
+msgstr "Met un onglet au premier plan."
+
+msgid "Brings an element into view."
+msgstr "Amène un élément dans la vue."
+
+msgid "Choose an option"
+msgstr "Choisir une option"
+
+msgid "Close a tab"
+msgstr "Fermer un onglet"
+
+msgid "Closes a tab; what a form held can be lost."
+msgstr "Ferme un onglet ; ce que contenait un formulaire peut être perdu."
+
+msgid "Controls in view"
+msgstr "Commandes visibles"
+
+msgid "Drag something"
+msgstr "Faire glisser quelque chose"
+
+msgid "Drags an element onto another."
+msgstr "Fait glisser un élément sur un autre."
+
+msgid "Every form field of the page."
+msgstr "Tous les champs de formulaire de la page."
+
+msgid "Every link of the page."
+msgstr "Tous les liens de la page."
+
+msgid "Every open tab with its title and address."
+msgstr "Chaque onglet ouvert avec son titre et son adresse."
+
+msgid "Fill in a field"
+msgstr "Remplir un champ"
+
+msgid "Find a bookmark"
+msgstr "Trouver un marque-page"
+
+msgid "Find in the history"
+msgstr "Chercher dans l'historique"
+
+msgid "Find in the page"
+msgstr "Chercher dans la page"
+
+msgid "Finds text and says where it is; Firefox highlights it."
+msgstr "Trouve du texte et dit où il se trouve ; Firefox le met en évidence."
+
+msgid "Firefox's downloads with file, size and state."
+msgstr "Les téléchargements de Firefox avec fichier, taille et état."
+
+msgid "Firefox's own windows"
+msgstr "Les fenêtres propres à Firefox"
+
+msgid "Focus something"
+msgstr "Donner le focus à un élément"
+
+msgid "Forward to the tab's next page."
+msgstr "Avancer à la page suivante de l'onglet."
+
+msgid "Go back"
+msgstr "Reculer"
+
+msgid "Go forward"
+msgstr "Avancer"
+
+msgid "Go on reading"
+msgstr "Reprendre la lecture"
+
+msgid "Go to an address"
+msgstr "Aller à une adresse"
+
+msgid "Hands a file of this computer to a file field, without a file picker."
+msgstr "Donne à un champ de fichier un fichier de cet ordinateur, sans sélecteur de fichiers."
+
+msgid "Install Kai for Firefox"
+msgstr "Installer Kai pour Firefox"
+
+msgid "Install it by hand: get the signed file kai-firefox-….xpi from the Kai for Firefox releases, open about:addons in Firefox, click the gear button, choose “Install Add-on From File…” and pick the file."
+msgstr "Installez-la à la main : récupérez le fichier signé kai-firefox-….xpi dans les versions publiées de Kai pour Firefox, ouvrez about:addons dans Firefox, cliquez sur le bouton en forme d'engrenage, choisissez « Installer un module depuis un fichier… » et sélectionnez le fichier."
+
+msgid "Kai did not open the link."
+msgstr "Kai n'a pas ouvert le lien."
+
+msgid "Kai for Firefox is connected in {} Firefox profiles."
+msgstr "Kai pour Firefox est connecté dans {} profils Firefox."
+
+msgid "Kai for Firefox is connected."
+msgstr "Kai pour Firefox est connecté."
+
+msgid "Kai for Firefox is not connected right now: Firefox is not running, or the extension is not installed or does not reach Kai."
+msgstr "Kai pour Firefox n'est pas connecté pour l'instant : Firefox ne tourne pas, ou l'extension n'est pas installée ou n'atteint pas Kai."
+
+msgid "List the downloads"
+msgstr "Lister les téléchargements"
+
+msgid "List the tabs"
+msgstr "Lister les onglets"
+
+msgid "Loads an address in a tab, or searches there."
+msgstr "Charge une adresse dans un onglet, ou y lance une recherche."
+
+msgid "Loads the tab's page again."
+msgstr "Recharge la page de l'onglet."
+
+msgid "Moves the keyboard focus to an element."
+msgstr "Déplace le focus clavier sur un élément."
+
+msgid "Moves the pointer over an element, for menus that open that way."
+msgstr "Place le pointeur sur un élément, pour les menus qui s'ouvrent ainsi."
+
+msgid "Mute a tab"
+msgstr "Couper le son d'un onglet"
+
+msgid "Mutes a tab's sound, or unmutes it."
+msgstr "Coupe le son d'un onglet, ou le rétablit."
+
+msgid "Number the controls"
+msgstr "Numéroter les commandes"
+
+msgid "One element as HTML"
+msgstr "Un élément en HTML"
+
+msgid "One element's live HTML."
+msgstr "Le HTML actuel d'un élément."
+
+msgid "One element's text; for a heading, its whole section."
+msgstr "Le texte d'un élément ; pour un titre, toute sa section."
+
+msgid "Open a tab"
+msgstr "Ouvrir un onglet"
+
+msgid "Opened in your browser: confirm the installation there."
+msgstr "Ouvert dans votre navigateur : confirmez-y l'installation."
+
+msgid "Opens an address in a new tab, or searches for text that is no address."
+msgstr "Ouvre une adresse dans un nouvel onglet, ou recherche un texte qui n'est pas une adresse."
+
+msgid "Opens the signed extension in your default browser, which has to be Firefox; Firefox asks you before it installs it."
+msgstr "Ouvre l'extension signée dans votre navigateur par défaut, qui doit être Firefox ; Firefox vous demande avant de l'installer."
+
+msgid "Outline of the page"
+msgstr "Plan de la page"
+
+msgid "Pause reading"
+msgstr "Mettre la lecture en pause"
+
+msgid "Pauses the reading aloud."
+msgstr "Met la lecture à voix haute en pause."
+
+msgid "Picks an option of a list or radio group by its label."
+msgstr "Choisit une option d'une liste ou d'un groupe de boutons radio d'après son libellé."
+
+msgid "Point at it and ask"
+msgstr "Désigner et demander"
+
+msgid "Point at something"
+msgstr "Pointer sur quelque chose"
+
+msgid "Press in Firefox itself"
+msgstr "Appuyer dans Firefox même"
+
+msgid "Press something"
+msgstr "Appuyer sur quelque chose"
+
+msgid "Presses a control of Firefox's own, such as a permission prompt's Allow."
+msgstr "Appuie sur une commande propre à Firefox, par exemple le « Autoriser » d'une demande de permission."
+
+msgid "Presses a link, button or other control."
+msgstr "Appuie sur un lien, un bouton ou une autre commande."
+
+msgid "Puts numbered labels over the controls in view."
+msgstr "Place des étiquettes numérotées sur les commandes visibles."
+
+msgid "Read a table"
+msgstr "Lire un tableau"
+
+msgid "Read aloud"
+msgstr "Lire à voix haute"
+
+msgid "Read aloud from here"
+msgstr "Lire à voix haute à partir d'ici"
+
+msgid "Read everything"
+msgstr "Tout lire"
+
+msgid "Read one element"
+msgstr "Lire un élément"
+
+msgid "Read the page"
+msgstr "Lire la page"
+
+msgid "Read what is in view"
+msgstr "Lire ce qui est visible"
+
+msgid "Reader view"
+msgstr "Mode lecture"
+
+msgid "Reads on from the paragraph it paused in."
+msgstr "Reprend au début du paragraphe où la lecture s'était arrêtée."
+
+msgid "Reads the page aloud from one element on."
+msgstr "Lit la page à voix haute à partir d'un élément."
+
+msgid "Reads the page aloud in Kai's voice."
+msgstr "Lit la page à voix haute avec la voix de Kai."
+
+msgid "Reload the page"
+msgstr "Recharger la page"
+
+msgid "Remove the numbers"
+msgstr "Retirer les numéros"
+
+msgid "Remove the style sheet"
+msgstr "Retirer la feuille de style"
+
+msgid "Removes a style sheet Kai added."
+msgstr "Retire une feuille de style ajoutée par Kai."
+
+msgid "Removes the numbered labels again."
+msgstr "Retire les étiquettes numérotées."
+
+msgid "Replaces a field's text."
+msgstr "Remplace le texte d'un champ."
+
+msgid "Rings an element for a moment, to ask: this one?"
+msgstr "Entoure un élément un instant, pour demander : celui-ci ?"
+
+msgid "Run a script beside the page"
+msgstr "Exécuter un script à côté de la page"
+
+msgid "Run a script in the page"
+msgstr "Exécuter un script dans la page"
+
+msgid "Runs JavaScript on the page, without the page's own variables."
+msgstr "Exécute du JavaScript sur la page, sans les variables propres à la page."
+
+msgid "Runs JavaScript where the page's own scripts and variables live."
+msgstr "Exécute du JavaScript là où vivent les scripts et les variables propres à la page."
+
+msgid "Scroll inside a part"
+msgstr "Faire défiler dans une zone"
+
+msgid "Scroll it into view"
+msgstr "Faire défiler jusqu'à l'élément"
+
+msgid "Scroll the page"
+msgstr "Faire défiler la page"
+
+msgid "Scrolls inside a scrolling part of the page."
+msgstr "Fait défiler l'intérieur d'une zone défilante de la page."
+
+msgid "Scrolls the page up or down."
+msgstr "Fait défiler la page vers le haut ou vers le bas."
+
+msgid "Searches the pages you visited."
+msgstr "Cherche dans les pages que vous avez visitées."
+
+msgid "Searches your bookmarks."
+msgstr "Cherche dans vos marque-pages."
+
+msgid "See one element"
+msgstr "Voir un élément"
+
+msgid "See the page"
+msgstr "Voir la page"
+
+msgid "Send keys to the page"
+msgstr "Envoyer des touches à la page"
+
+msgid "Sends key presses to whatever has the focus in the page."
+msgstr "Envoie des appuis de touche à ce qui a le focus dans la page."
+
+msgid "Sets the tab's zoom; Firefox zooms the whole site alike."
+msgstr "Règle le zoom de l'onglet ; Firefox zoome tout le site de la même façon."
+
+msgid "Skip paragraphs"
+msgstr "Sauter des paragraphes"
+
+msgid "Skips paragraphs and reads on from there."
+msgstr "Saute des paragraphes et reprend la lecture à partir de là."
+
+msgid "Styles the page until it is left."
+msgstr "Met en forme la page jusqu'à ce qu'on la quitte."
+
+msgid "Switch to a tab"
+msgstr "Passer à un onglet"
+
+msgid "Tabs, reading a page, filling it in, reading aloud, and Firefox's own windows."
+msgstr "Onglets, lire une page, la remplir, la lire à voix haute, et les fenêtres propres à Firefox."
+
+msgid "The HTML the server sent for the page, fetched again."
+msgstr "Le HTML envoyé par le serveur pour la page, récupéré à nouveau."
+
+msgid "The document as it is right now, frames included."
+msgstr "Le document tel qu'il est à cet instant, cadres compris."
+
+msgid "The links, buttons and fields you can see, with their names and values."
+msgstr "Les liens, boutons et champs visibles, avec leurs noms et leurs valeurs."
+
+msgid "The live page as HTML"
+msgstr "La page actuelle en HTML"
+
+msgid "The page's article, or a PDF's text page by page."
+msgstr "L'article de la page, ou le texte d'un PDF page par page."
+
+msgid "The page's headings and its main parts, in order."
+msgstr "Les titres de la page et ses parties principales, dans l'ordre."
+
+msgid "The page's source"
+msgstr "Le code source de la page"
+
+msgid "The text selected in the page; never a password field's."
+msgstr "Le texte sélectionné dans la page ; jamais celui d'un champ de mot de passe."
+
+msgid "The text you can see, in reading order."
+msgstr "Le texte visible, dans l'ordre de lecture."
+
+msgid "This build of Kai has a download link for Kai for Firefox that cannot be used ({}). {}"
+msgstr "Cette version de Kai a un lien de téléchargement pour Kai pour Firefox qui est inutilisable ({}). {}"
+
+msgid "This build of Kai has no download link for Kai for Firefox. {}"
+msgstr "Cette version de Kai n'a pas de lien de téléchargement pour Kai pour Firefox. {}"
+
+msgid "Tick a box"
+msgstr "Cocher une case"
+
+msgid "Ticks a checkbox or switch, or unticks it."
+msgstr "Coche une case ou un interrupteur, ou le décoche."
+
+msgid "Turns Firefox's Reader view on or off."
+msgstr "Active ou désactive le mode lecture de Firefox."
+
+msgid "What Firefox shows around the page: dialogs, prompts, bars and menus."
+msgstr "Ce que Firefox affiche autour de la page : boîtes de dialogue, demandes, barres et menus."
+
+msgid "Where you are in Firefox"
+msgstr "Où vous en êtes dans Firefox"
+
+msgid "Your tab, what has the focus, the selection, how far down the page you are, and what was just announced."
+msgstr "Votre onglet, ce qui a le focus, la sélection, où vous en êtes dans la page, et ce qui vient d'être annoncé."
+
+msgid "Zoom the page"
+msgstr "Zoomer la page"
+
+msgid "allow if trusted, as Firefox's hands-and-eyes switch makes it"
+msgstr "autoriser si de confiance, comme le fixe l'interrupteur « mains et yeux » de Firefox"
+
+msgid "Minimize"
+msgstr "Réduire"
+
+msgid "Maximize"
+msgstr "Agrandir"
+
+msgid "Close"
+msgstr "Fermer"

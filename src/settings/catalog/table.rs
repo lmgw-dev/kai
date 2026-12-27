@@ -1059,6 +1059,21 @@ const DESKTOP: &[Spec] = &[
     ),
 ];
 
+/// `[ui]`: the language Kai speaks to the owner in (`crate::i18n`).
+const UI: &[Spec] = &[spec(
+    "ui.language",
+    "Language",
+    Kind::Choice {
+        options: &[
+            ("en", "English"),
+            ("de", "Deutsch"),
+            ("fr", "Français"),
+            ("es", "Español"),
+        ],
+        unset: None,
+    },
+    "The language of the tray, the dialogs, the notifications and this window.",
+)];
 const BROWSER: &[Spec] = &[
     spec(
         "browser.hands_and_eyes",
@@ -1379,6 +1394,11 @@ const BROWSER: &[Spec] = &[
 
 /// Every section in the window's order. `tools` and `desktop` belong to their own pages.
 pub(super) const SECTIONS: &[Section] = &[
+    Section {
+        id: "ui",
+        label: "Language",
+        specs: UI,
+    },
     Section {
         id: "conversation",
         label: "Conversation",

@@ -265,3 +265,49 @@ fn help_lines_do_not_restate_the_state() {
         serde_json::json!("Kai")
     );
 }
+
+/// The settings window reads in `ui.language`: every word of the catalog it shows (the sections
+/// with pages of their own aside) has its German wording in the page's catalog, which every other
+/// language is checked against (`ui/src/i18n.rs`). A word with a place (`{}`) is matched as a
+/// pattern there.
+#[test]
+fn the_pages_catalog_words_are_translated() {
+    let german = crate::i18n::po::parse(include_str!("../../../i18n/page/de.po")).unwrap();
+    let has = |en: &str| german.iter().any(|(e, _)| e == en);
+    let mut missing: Vec<String> = Vec::new();
+    let mut want = |en: &str| {
+        if !en.is_empty() && !has(en) && !missing.iter().any(|m| m == en) {
+            missing.push(en.to_owned());
+        }
+    };
+    for (_, section, spec) in table::all() {
+        if matches!(section.id, "tools" | "desktop") || matches!(spec.control, Kind::Hidden) {
+            continue;
+        }
+        want(section.label);
+        want(spec.label);
+        want(spec.help);
+        if let Some(g) = spec.group {
+            want(g);
+        }
+        match spec.control {
+            Kind::Choice { options, unset } => {
+                if spec.key != "ui.language" {
+                    options.iter().for_each(|(_, name)| want(name));
+                }
+                if let Some(u) = unset {
+                    want(u);
+                }
+            }
+            Kind::Text { unset: Some(u) } => want(u),
+            Kind::Pick { unset, .. } => want(unset),
+            _ => {}
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "{} missing:\n{}",
+        missing.len(),
+        missing.join("\n")
+    );
+}

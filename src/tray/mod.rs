@@ -21,6 +21,7 @@ use tokio::sync::{mpsc, watch};
 
 use crate::audio::EchoMode;
 use crate::core::Command;
+use crate::i18n::{tr, trf};
 use crate::voice::VoiceMode;
 use model::{DeviceKind, HIDE_ALL, MenuEntry, RING_OVER_FULLSCREEN, TrayModel, TrayView, render};
 
@@ -95,7 +96,7 @@ impl ksni::Tray for KaiTray {
                 MenuEntry::Listening { on } => {
                     let on = *on;
                     StandardItem {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         icon_name: if on {
                             "media-playback-stop"
                         } else {
@@ -110,7 +111,7 @@ impl ksni::Tray for KaiTray {
                 MenuEntry::Mute { checked } => {
                     let checked = *checked;
                     CheckmarkItem {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         checked,
                         activate: Box::new(move |t: &mut Self| t.send(Command::SetMuted(!checked))),
                         ..Default::default()
@@ -118,7 +119,7 @@ impl ksni::Tray for KaiTray {
                     .into()
                 }
                 MenuEntry::Mode { selected } => SubMenu {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     submenu: vec![
                         RadioGroup {
                             selected: VoiceMode::ALL
@@ -131,7 +132,7 @@ impl ksni::Tray for KaiTray {
                             options: VoiceMode::ALL
                                 .iter()
                                 .map(|m| RadioItem {
-                                    label: m.label().into(),
+                                    label: tr(m.label()).into(),
                                     ..Default::default()
                                 })
                                 .collect(),
@@ -142,20 +143,20 @@ impl ksni::Tray for KaiTray {
                 }
                 .into(),
                 MenuEntry::Continue { title } => StandardItem {
-                    label: menu_text(&format!("Continue \"{title}\"")),
+                    label: menu_text(&trf("Continue \"{}\"", &[title.as_str()])),
                     enabled: false,
                     ..Default::default()
                 }
                 .into(),
                 MenuEntry::NewConversation => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "list-add".into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::NewConversation)),
                     ..Default::default()
                 }
                 .into(),
                 MenuEntry::OpenInLmgw => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "internet-web-browser".into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::OpenInLmgw)),
                     ..Default::default()
@@ -164,7 +165,7 @@ impl ksni::Tray for KaiTray {
                 MenuEntry::Personality { options, selected } => {
                     let ids: Vec<Option<i64>> = options.iter().map(|o| o.id).collect();
                     SubMenu {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         submenu: vec![
                             RadioGroup {
                                 selected: *selected,
@@ -188,7 +189,7 @@ impl ksni::Tray for KaiTray {
                     .into()
                 }
                 MenuEntry::Echo { selected } => SubMenu {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     submenu: vec![
                         RadioGroup {
                             selected: EchoMode::ALL
@@ -201,7 +202,7 @@ impl ksni::Tray for KaiTray {
                             options: EchoMode::ALL
                                 .iter()
                                 .map(|m| RadioItem {
-                                    label: m.label().into(),
+                                    label: tr(m.label()).into(),
                                     ..Default::default()
                                 })
                                 .collect(),
@@ -212,7 +213,7 @@ impl ksni::Tray for KaiTray {
                 }
                 .into(),
                 MenuEntry::UseHalfDuplex => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "dialog-warning".into(),
                     activate: Box::new(|t: &mut Self| {
                         t.send(Command::SetEchoMode(EchoMode::HalfDuplex))
@@ -229,7 +230,7 @@ impl ksni::Tray for KaiTray {
                         options.iter().map(|o| o.node.clone()).collect();
                     let kind = *kind;
                     SubMenu {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         submenu: vec![
                             RadioGroup {
                                 selected: *selected,
@@ -261,7 +262,7 @@ impl ksni::Tray for KaiTray {
                     let on = *ring_over_fullscreen;
                     let mut submenu: Vec<MenuItem<Self>> = vec![
                         CheckmarkItem {
-                            label: RING_OVER_FULLSCREEN.into(),
+                            label: tr(RING_OVER_FULLSCREEN).into(),
                             checked: on,
                             activate: Box::new(move |t: &mut Self| {
                                 t.send(Command::SetRingOverFullscreen(!on))
@@ -276,7 +277,7 @@ impl ksni::Tray for KaiTray {
                             let id = *id;
                             submenu.push(
                                 StandardItem {
-                                    label: menu_text(&format!("Hide {label}")),
+                                    label: menu_text(&trf("Hide {}", &[label.as_str()])),
                                     activate: Box::new(move |_: &mut Self| {
                                         crate::widgets::hide(Some(id))
                                     }),
@@ -287,7 +288,7 @@ impl ksni::Tray for KaiTray {
                         }
                         submenu.push(
                             StandardItem {
-                                label: HIDE_ALL.into(),
+                                label: tr(HIDE_ALL).into(),
                                 icon_name: "edit-clear-all".into(),
                                 activate: Box::new(|_: &mut Self| crate::widgets::hide(None)),
                                 ..Default::default()
@@ -296,7 +297,7 @@ impl ksni::Tray for KaiTray {
                         );
                     }
                     SubMenu {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         submenu,
                         ..Default::default()
                     }
@@ -304,13 +305,13 @@ impl ksni::Tray for KaiTray {
                 }
                 MenuEntry::Separator => MenuItem::Separator,
                 MenuEntry::TryAgain => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::TryAgain)),
                     ..Default::default()
                 }
                 .into(),
                 MenuEntry::PairWithLmgw => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::OpenPairDialog)),
                     ..Default::default()
                 }
@@ -318,7 +319,7 @@ impl ksni::Tray for KaiTray {
                 MenuEntry::StartWithPlasma { checked } => {
                     let checked = *checked;
                     CheckmarkItem {
-                        label: entry.label().into(),
+                        label: tr(entry.label()).into(),
                         checked,
                         activate: Box::new(move |t: &mut Self| {
                             t.send(Command::SetAutostart(!checked))
@@ -328,21 +329,21 @@ impl ksni::Tray for KaiTray {
                     .into()
                 }
                 MenuEntry::Settings => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "configure".into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::OpenSettings)),
                     ..Default::default()
                 }
                 .into(),
                 MenuEntry::CheckForUpdates => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "system-software-update".into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::CheckForUpdates)),
                     ..Default::default()
                 }
                 .into(),
                 MenuEntry::Quit => StandardItem {
-                    label: entry.label().into(),
+                    label: tr(entry.label()).into(),
                     icon_name: "application-exit".into(),
                     activate: Box::new(|t: &mut Self| t.send(Command::Quit)),
                     ..Default::default()
@@ -374,7 +375,7 @@ fn routines_menu(routines: &[crate::routines::TrayRoutine]) -> MenuItem<KaiTray>
         let name = r.name.clone();
         submenu.push(
             StandardItem {
-                label: menu_text(&format!("Run {}", r.name)),
+                label: menu_text(&trf("Run {}", &[r.name.as_str()])),
                 icon_name: "media-playback-start".into(),
                 activate: Box::new(move |_: &mut KaiTray| trigger(Trigger::Run(name.clone()))),
                 ..Default::default()
@@ -386,7 +387,7 @@ fn routines_menu(routines: &[crate::routines::TrayRoutine]) -> MenuItem<KaiTray>
         let name = r.name.clone();
         submenu.push(
             StandardItem {
-                label: menu_text(&format!("Stop {}", r.name)),
+                label: menu_text(&trf("Stop {}", &[r.name.as_str()])),
                 icon_name: "media-playback-stop".into(),
                 activate: Box::new(move |_: &mut KaiTray| trigger(Trigger::Stop(name.clone()))),
                 ..Default::default()
@@ -401,10 +402,12 @@ fn routines_menu(routines: &[crate::routines::TrayRoutine]) -> MenuItem<KaiTray>
         let name = r.name.clone();
         submenu.push(
             StandardItem {
-                label: menu_text(&format!(
+                label: menu_text(&trf(
                     "Forget the switch of {} ({})",
-                    r.name,
-                    r.note.as_deref().unwrap_or("its folder is gone")
+                    &[
+                        r.name.as_str(),
+                        r.note.as_deref().unwrap_or(tr("its folder is gone")),
+                    ],
                 )),
                 icon_name: "edit-delete".into(),
                 activate: Box::new(move |_: &mut KaiTray| trigger(Trigger::Forget(name.clone()))),
@@ -432,7 +435,7 @@ fn routines_menu(routines: &[crate::routines::TrayRoutine]) -> MenuItem<KaiTray>
         );
     }
     SubMenu {
-        label: "Routines".into(),
+        label: tr("Routines").into(),
         submenu,
         ..Default::default()
     }
@@ -448,7 +451,7 @@ fn jobs_menu(jobs: &[crate::jobs::TrayJob]) -> MenuItem<KaiTray> {
             let (id, on) = (j.id.clone(), j.announce);
             items.push(
                 CheckmarkItem {
-                    label: "Speak the result".into(),
+                    label: tr("Speak the result").into(),
                     checked: on,
                     activate: Box::new(move |_: &mut KaiTray| crate::jobs::tray_announce(&id, !on)),
                     ..Default::default()
@@ -459,7 +462,7 @@ fn jobs_menu(jobs: &[crate::jobs::TrayJob]) -> MenuItem<KaiTray> {
                 let id = j.id.clone();
                 items.push(
                     StandardItem {
-                        label: "Cancel".into(),
+                        label: tr("Cancel").into(),
                         icon_name: "process-stop".into(),
                         activate: Box::new(move |_: &mut KaiTray| crate::jobs::tray_cancel(&id)),
                         ..Default::default()
@@ -477,7 +480,7 @@ fn jobs_menu(jobs: &[crate::jobs::TrayJob]) -> MenuItem<KaiTray> {
         .collect();
     let running = jobs.iter().filter(|j| j.running).count();
     SubMenu {
-        label: format!("Jobs ({running} running)"),
+        label: trf("Jobs ({} running)", &[&running.to_string()]),
         submenu,
         ..Default::default()
     }
@@ -506,7 +509,7 @@ fn jobs_line(jobs: &[crate::jobs::TrayJob]) -> Option<String> {
 pub fn tooltip_markup(view: &TrayView) -> String {
     std::iter::once(&view.status)
         .chain(&view.notes)
-        .map(|l| escape(l))
+        .map(|l| escape(&crate::i18n::tr_text(l)))
         .collect::<Vec<_>>()
         .join("<br/>")
 }

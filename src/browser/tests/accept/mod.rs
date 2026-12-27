@@ -7,7 +7,8 @@
 //!   hands-and-eyes switch, and every call through the host's dispatch (`Local::call_timed`: K15's
 //!   policy, the tool's preparation, the owner's confirmation, the handler) as Kai's own voice
 //!   session's call through lmgw (`Caller::Own`, lmgw's deadline). The configuration is a real
-//!   user's: the switch on, the fixture site's two origins `act`, defaults otherwise.
+//!   user's: the switch on and announcements on (`browser.announce`, which the settings window writes
+//!   when the switch is turned on there), the fixture site's two origins `act`, defaults otherwise.
 //! - **The seams** are the ones Kai has no desktop for here: the owner's dialog ([`stage::Owner`],
 //!   which answers as the script says), the speech ([`stage::Tts`]: the announcements' and the
 //!   questions' text is kept, nothing is played), the owner's microphone and the transcription of
@@ -48,11 +49,12 @@ use crate::host::registry::Changes;
 use launcher::Launcher;
 use stage::{Outcome, Owner, Stage, Tts};
 
-/// The owner's configuration (module doc): the switch on, the fixture's origins `act`.
+/// The owner's configuration (module doc): the switch on, announcements on (which the settings window
+/// writes when the switch is turned on there), the fixture's origins `act`.
 fn config(port: &str) -> crate::config::Config {
     let text = format!(
-        "[browser]\nhands_and_eyes = true\n\n[browser.sites]\nact = [\"127.0.0.1:{port}\", \
-         \"localhost:{port}\"]\n"
+        "[browser]\nhands_and_eyes = true\nannounce = true\n\n[browser.sites]\n\
+         act = [\"127.0.0.1:{port}\", \"localhost:{port}\"]\n"
     );
     crate::config::Config::parse(&text, std::path::Path::new("kai.toml"))
         .expect("the run's configuration reads")

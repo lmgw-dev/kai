@@ -69,7 +69,8 @@ DEV_FP=""
 # What no log may hold: each minted token's hex and a line of each key Kai stored.
 SECRETS=()
 
-fail() { echo "FAIL: $*" | tee -a "$VERDICTS" >&2; exit 1; }
+# A precondition fails before the run makes $OUT.
+fail() { mkdir -p "$OUT"; echo "FAIL: $*" | tee -a "$VERDICTS" >&2; exit 1; }
 pass() { echo "PASS: $*" | tee -a "$VERDICTS"; }
 note() { echo "  $*" | tee -a "$VERDICTS"; }
 

@@ -25,11 +25,12 @@ fn info(version: &str, notes: &str) -> UpdateInfo {
             version: version.into(),
             notes: notes.into(),
             pub_date: String::new(),
-            rpm: RpmArtifact {
+            rpm: Artifact {
                 file: format!("kai-{version}-1.fc44.x86_64.rpm"),
                 url: format!("https://registry.invalid/kai/{version}/kai.rpm"),
                 sha256: String::new(),
             },
+            nsis: None,
         },
     }
 }
@@ -74,7 +75,7 @@ impl Updates for FakeFeed {
         self.log.lock().unwrap().push(format!("check {current}"));
         self.checks.lock().unwrap().pop_front().unwrap_or(Ok(None))
     }
-    async fn download(&self, rpm: &RpmArtifact, dest: &Path) -> Result<(), String> {
+    async fn download(&self, rpm: &Artifact, dest: &Path) -> Result<(), String> {
         self.log.lock().unwrap().push(format!(
             "download {} (leftover: {})",
             rpm.url,
@@ -357,8 +358,8 @@ fn the_public_feed_never_gets_a_token() {
     assert!(!is_public_host("not a url"));
 }
 
-fn rpm(url: &str, sha256: &str) -> RpmArtifact {
-    RpmArtifact {
+fn rpm(url: &str, sha256: &str) -> Artifact {
+    Artifact {
         file: "kai.rpm".into(),
         url: url.into(),
         sha256: sha256.into(),

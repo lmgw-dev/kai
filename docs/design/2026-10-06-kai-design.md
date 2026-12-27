@@ -1959,7 +1959,8 @@ Without it no session starts, and the note names the key.
   nothing. When lmgw sent none, Open in lmgw says "lmgw's dashboard is only reachable on lmgw's own
   machine: open it there"; before the first `hello` on a pairing, that Kai has not connected to
   lmgw yet.)*
-- **An untitled thread** is "New chat" in the tray, the dashboard's name for a new one.
+- **An untitled thread** is "New conversation" in the tray, lmgw's own title for a new one (`New chat`
+  before lmgw 0.9.0).
 - **`voice.on_at_start`** on a first run waits until the folder is ready.
 
 *Changed during the build, 2026-10-07 (review KAI-2):*
@@ -3631,7 +3632,7 @@ widget process, K18's no-bridge half, §10.1).
         calls, uncancelled. `lmgw.approval.decided` (another client decided; its request runs
         the resumed turn, which Kai's session does not see) ends a held call with
         `tool-cancelled` alone: "the call was declined by <by>", "… never runs (its reply was
-        edited or deleted)", or "the call was approved by <by>; it runs in that client's turn,
+        edited, deleted or set aside)", or "the call was approved by <by>; it runs in that client's turn,
         whose result Kai does not see"; the turn's other held calls end once its last gated
         call is decided. A resumed turn that does reach Kai's session (a later Kai that answers
         approvals itself) finds the held call by tool and arguments at its `ready`, or by tool
@@ -5732,7 +5733,9 @@ kai-firefox's `docs/protocol/operations.md`, "The sidebar's requests"; kai-firef
   shows no voice controls until it has voice. A query passes as it came, checked only for its
   characters: lmgw reads it, and the Chat's queries are many. Why not the whole plane: a route the
   Chat does not call is one more thing a compromised page beside it could reach with Kai's
-  identity, for nothing.
+  identity, for nothing. *Changed 2026-12-25:* lmgw 0.9.0's Chat keeps a reply's earlier answers,
+  so `POST /chat/api/threads/{id}/variant` is in (52 routes; it starts no turn). Its **Release
+  hold** button posts to `/api/op/hold_set`, which the device listener does not serve: still out.
 - **Headers:** the page may send `content-type` and `last-event-id`; any other is refused (400
   `header_not_admitted`), not dropped, so a Chat that starts sending one fails visibly instead of
   being changed silently. Back: `content-type`, `content-disposition`, `retry-after` and every

@@ -6,8 +6,22 @@
 :root { --sans: system-ui, sans-serif; --mono: monospace; }
 html, body { margin: 0; height: 100%; }
 [hidden] { display: none !important; }
-body { font-family: var(--sans); background: var(--bg1); color: var(--text);
+body { font-family: var(--sans); color: var(--text);
        font-size: 14px; -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+/* ---------- the window's corners ----------
+   The desktop draws no frame (`settings::window`): GTK's decoration gives the window its shadow
+   and its hairline, and the page rounds itself to the same radius, because WebKitGTK paints its
+   frames past any clip the shell sets on the view (lmgw's finding, `window_chrome/linux.rs`). So
+   the canvas stays clear and only `.app` carries the window's colour; outside the rounding the
+   frame's shadow shows through. The shell adds `maximized`, `fullscreen` and `tiled` to the
+   document for the states it draws no radius in, and the corners are square there too. */
+html, body { background: transparent; }
+.app { background: var(--pane); }
+html:not(.maximized):not(.fullscreen):not(.tiled) { clip-path: inset(0 round var(--r-win)); }
+/* A modal's backdrop is in the top layer, which html's clip-path does not reach. */
+html:not(.maximized):not(.fullscreen):not(.tiled) dialog::backdrop {
+  clip-path: inset(0 round var(--r-win)); }
 
 /* Controls and the labels that name things are not text to select, as in any desktop app (lmgw's
    rule, app.css; the classes it names are the kit's). What the window shows (values, errors, every
@@ -23,23 +37,44 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* ---------- rail ---------- */
 .rail { background: var(--bg0); border-right: 1px solid var(--border); padding: 12px 8px;
         display: flex; flex-direction: column; gap: 2px; }
-.rail-head { font-weight: 600; font-size: 15px; padding: 4px 10px 12px; color: var(--text); }
-.rail-item { text-align: left; border: 0; background: none; color: var(--text-2);
-             font: inherit; padding: 0 10px; height: var(--row-h, 32px); border-radius: 6px;
-             cursor: pointer; }
-.rail-item:hover { background: var(--surface-hi); color: var(--text); }
-.rail-item.active { background: var(--accent-bg); color: var(--accent); }
-.rail-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Kai's name sits at the height of the window buttons across the way. */
+.rail-head { display: flex; align-items: center; height: 40px; padding: 0 10px; margin-bottom: 4px;
+             font-weight: 600; font-size: 15px; color: var(--text); }
+
+/* ---------- the window's own bar ----------
+   The desktop draws no frame for this window (`settings::window`), so the page carries the
+   buttons, in lmgw's shapes (lmgw-ui's app.css). The strip beside them moves the window, and a
+   double click there maximizes it; the window does that part itself. */
+.wbar { flex: none; display: flex; justify-content: flex-end; align-items: center; height: 40px;
+        padding: 0 8px; }
+.wctl { display: flex; align-items: center; gap: 6px; }
+.wbtn { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+        background: var(--ctl); color: var(--text); display: grid; place-items: center;
+        cursor: default; }
+.wbtn:hover { background: var(--ctl-hover); }
+.wbtn:active { background: var(--select); }
+.wbtn svg.i { width: 12px; height: 12px; stroke-width: 2.2; }
+/* A page of the window, as lmgw's sidebar draws its entries: the current one a soft grey pill,
+   never the accent (lmgw-ui's app.css, `.nav-item`). */
+.rail-item { display: flex; align-items: center; gap: 10px; text-align: left; border: 0;
+             background: none; color: var(--text); font: inherit; padding: 0 10px; height: 34px;
+             border-radius: var(--r-item); cursor: pointer; }
+.rail-item svg.i { width: 16px; height: 16px; flex: none; color: var(--text-2); }
+.rail-item.active svg.i { color: var(--text); }
+.rail-item:hover { background: var(--hover); }
+.rail-item.active { background: var(--select); font-weight: 500; }
+.rail-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* ---------- page frame: only the body scrolls ---------- */
 .content { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
-.page-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 24px 24px;
-             scrollbar-gutter: stable; }
-.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
-             margin-bottom: 12px; }
-.page-head h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
-.page-head .sub { color: var(--text-2); font-size: 13px; min-width: 0; }
-.page-head .actions { margin-left: auto; display: flex; gap: 8px; }
+/* The body is the scroller; the reading column inside it is the kit's `.detail-flow`. */
+.page-body { flex: 1; min-height: 0; overflow: auto; padding: 0; scrollbar-gutter: stable; }
+/* The Personality page's editor lays itself out, so it keeps one column however wide the window. */
+@container (min-width: 1000px) {
+  .detail-flow.one-col { columns: auto; max-width: 980px; }
+}
+/* What a page offers, under its sentence: the search field, a switch. */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .page-foot { flex: none; border-top: 1px solid var(--border); background: var(--bg0);
              padding: 8px 24px; color: var(--text-2); font-size: var(--fs-sm); display: flex;
              flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -50,74 +85,115 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .empty { color: var(--text-3); }
 
 /* ---------- controls ---------- */
-.input, select.select { height: var(--ctl-h); box-sizing: border-box; padding: 0 var(--pad);
-  border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface);
-  color: var(--text); font: inherit; font-size: var(--fs); min-width: 0; }
-/* A native <select>; the kit's own picker (div.select around a .select-btn) is kit.css's. */
-select.select { padding-right: 4px; max-width: 100%; }
-.input:focus, select.select:focus { outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent); }
-.input.search { width: 220px; }
-.btn { height: var(--ctl-h); padding: 0 calc(var(--pad) + 2px); border-radius: 999px;
-  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
-  font: inherit; font-size: var(--fs); cursor: pointer; }
-.btn.sm { height: 24px; padding: 0 9px; font-size: var(--fs-sm); }
-.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
-.btn:hover { background: var(--surface-hi); color: var(--text); }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The controls as lmgw draws them (lmgw-ui's app.css): a field is a soft fill with no border, a
+   button a grey fill, the suggested one the accent, the destructive one a red word. */
+.input, select.select { height: var(--ctl-h); box-sizing: border-box; padding: 0 10px;
+  border: 1px solid transparent; border-radius: var(--r-item); background: var(--field);
+  color: var(--text); font: 400 var(--fs) var(--sans); min-width: 0; }
+/* A native <select> is a button, not a text box; the kit's own picker is kit.css's. WebKitGTK
+   draws its own frame and arrow unless the appearance is dropped, so the arrow is drawn here, in
+   the kit's own chevron. */
+select.select { appearance: none; background: var(--ctl) no-repeat right 8px center/12px 12px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6acb3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  padding-right: 26px; max-width: 100%; }
+select.select:hover:not(:disabled) { background-color: var(--ctl-hover); }
+.input::placeholder { color: var(--text-3); }
+.input:focus, select.select:focus { outline: 2px solid var(--focus); outline-offset: -1px;
+  box-shadow: none; }
+.input.search { width: 100%; max-width: 320px; }
+.btn { height: var(--ctl-h); padding: 0 12px; border-radius: var(--r-item);
+  border: 1px solid transparent; background: var(--ctl); color: var(--text);
+  font: 500 var(--fs) var(--sans); cursor: pointer; display: inline-flex; align-items: center;
+  gap: 6px; white-space: nowrap; flex: none; }
+.btn.sm { height: 26px; padding: 0 9px; gap: 4px; font-size: var(--fs-sm); border-radius: 7px; }
+.btn.ghost, .btn.flat { background: none; color: var(--text); }
+.btn:hover:not(:disabled) { background: var(--ctl-hover); }
+.btn:is(.ghost, .flat):hover:not(:disabled) { background: var(--hover); }
+.btn:active:not(:disabled) { background: var(--select); }
+:is(.btn, .input, .rail-item, .switch, select.select):focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 1px; }
 input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
 .check-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   margin: 0 0 16px; font-size: var(--fs); }
 .check-line .hint { color: var(--text-3); font-size: var(--fs-sm); }
-.chip { display: inline-block; height: 18px; line-height: 18px; padding: 0 8px; border-radius: 999px;
-  font-size: 11px; color: var(--text-3); border: 1px solid var(--border); }
-.chip.set { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+/* A chip as lmgw draws it: a soft fill, no border (lmgw-ui's app.css). */
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px;
+  border-radius: 999px; border: 1px solid transparent; font-size: 12px; font-weight: 500;
+  white-space: nowrap; background: var(--ctl); color: var(--text-2); }
+.chip.set { color: var(--accent); background: var(--accent-bg); }
 .note { font-size: var(--fs-sm); }
 .note.ok { color: var(--ok); }
 .note.err { color: var(--err); overflow-wrap: anywhere; }
 .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px;
-  background: var(--surface-hi); color: var(--text-2); font-size: 11px; text-align: center; }
+  background: var(--ctl); color: var(--text-2); font-size: 11px; text-align: center;
+  font-variant-numeric: tabular-nums; }
 
-/* ---------- tables ---------- */
-table.data { width: 100%; border-collapse: collapse; }
-table.data th { text-align: left; font-weight: 500; color: var(--text-3); font-size: 11px;
-  letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px 6px 0;
-  border-bottom: 1px solid var(--border); }
-table.data td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border);
-  vertical-align: middle; }
-table.data tr:last-child td { border-bottom: 0; }
-table.data tr.muted .tool { opacity: .55; }
-table.tools { table-layout: fixed; }
-table.tools th:nth-child(2) { width: 292px; }
-table.tools th:nth-child(3) { width: 84px; }
-table.providers { table-layout: fixed; }
-table.providers th:nth-child(2) { width: 200px; }
-table.providers th:nth-child(3) { width: 40%; }
-.pol { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+/* Folded sections read as a list of headings: closer together than open ones (the kit's 22px
+   is the gap between two sections' contents). */
+.sec.closed + .sec { margin-top: 6px; }
+
+/* ---------- the tools and the capabilities: boxed list rows ----------
+   A row per tool or capability inside its area's card (kit.css `.boxed`, `.prow`): the plain name
+   with its ⓘ, and its rules under it. A row whose tool lmgw does not list now is dimmed. */
+.prow.muted > .prow-text > .prow-title { opacity: .55; }
+.provider-row .tool-name { font-family: var(--sans); }
+.pol { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px;
+  align-items: center; max-width: 520px; }
+/* A rule's dropdown is as wide as it needs to be, not as wide as the card. */
+.pol select.select { max-width: 320px; }
 .pol .cap { color: var(--text-3); font-size: var(--fs-sm); white-space: nowrap; }
 .pol select.select { width: 100%; }
 .tool-name { font-family: var(--mono); font-size: var(--fs); }
 .tool-desc { color: var(--text-2); font-size: var(--fs-sm); margin-top: 1px; }
-td.status { overflow-wrap: anywhere; }
-table.providers .tool-name { font-family: var(--sans); }
+/* A tool's plain name over its line; its own word (what the file and the model name it) under them. */
+.tool-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--fs); }
+.tool-name.tool-key { color: var(--text-3); font-size: 11px; margin-top: 2px; }
+.chip.careful { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); cursor: help; }
+/* A dropdown in a row is flat until the pointer is on it, as the kit's combo rows are. */
+.prow select.select { height: 32px; border: 0; background-color: transparent;
+  border-radius: var(--r-item); padding: 0 26px 0 8px; }
+.prow select.select:hover { background-color: var(--hover); }
+.prow select.select:focus { outline: 2px solid var(--focus); outline-offset: -1px; box-shadow: none; }
+/* What the choices mean, over the groups. */
+.tools-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 24px;
+  margin: 0 0 16px; padding: 12px 14px; border-radius: var(--r-box); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--card-line); font-size: var(--fs-sm); color: var(--text-2); }
+.tools-legend h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.tools-legend ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.tools-legend b { color: var(--text); font-weight: 600; }
+.tools-legend .hint { grid-column: 1 / -1; margin: 6px 0 0; color: var(--text-3); }
+.prow-text .note { overflow-wrap: anywhere; }
+/* What each provider word means, over the Desktop page's table. */
+.providers-legend { display: grid; gap: 2px; margin: 0 0 12px; color: var(--text-2); font-size: var(--fs-sm); }
+.providers-legend b { color: var(--text); font-weight: 600; }
 
-/* ---------- settings: one row per setting, in the catalog's words ----------
-   A row is the label on the left and the control with its unit on the right, the help line under
-   the control (KDE System Settings' form layout). A group inside a section has a heading; the rare
-   tuning folds under "Advanced". */
-.settings .setting > .field { display: grid; grid-template-columns: minmax(260px, 36%) minmax(0, 1fr);
-  column-gap: 16px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--border); }
-.settings .setting:last-child > .field { border-bottom: 0; }
-.settings .field > label { grid-column: 1; grid-row: 1 / span 3; font-size: var(--fs);
-  color: var(--text); padding-top: 5px; overflow-wrap: break-word; }
-.settings .field > .ctl, .settings .field > .field-err, .settings .field > .field-hint,
-.settings .field > .field-warn { grid-column: 2; }
-.settings .field .field-err { margin-top: 3px; overflow-wrap: anywhere; }
-.settings .field .field-hint { margin-top: 3px; max-width: 64ch; }
-.settings .field.dirty > label { color: var(--amber); }
-.settings .subsec { margin-top: 12px; }
-.settings .subsec-head { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2);
-  padding: 2px 0 4px; border-bottom: 1px solid var(--border); }
+/* ---------- settings: lmgw's boxed rows ----------
+   The look is the kit's (kit.css: .pref-head, .boxed, .prow, .switch, .spin-field): a section's
+   groups are cards of 52px rows, each the setting's name with its ⓘ on the left and the control at
+   the end. Kai's own two additions: the Reset column, which lines up down a card and stays empty
+   where the value is the default, and the help behind the ⓘ instead of a second line (the owner's
+   wish of 2026-10-19). The rare tuning folds under "Advanced". */
+.settings .sec-body { display: grid; gap: 16px; }
+.settings .subsec > .pref-head { margin: 0 0 7px 2px; }
+.settings .prow-text { gap: 2px; }
+.settings .prow-title { display: inline-flex; align-items: center; min-width: 0; }
+.settings .prow.dirty > .prow-text > .prow-title { color: var(--amber); }
+/* Wide enough for the button's word in every language ("Zurücksetzen", "Réinitialiser"). */
+.settings .prow-reset { flex: none; width: 108px; display: flex; justify-content: flex-end;
+  align-items: center; }
+.settings .prow-end, .settings .prow-block { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px; min-width: 0; }
+.settings .prow-block { align-items: stretch; }
+/* A native <select> in a row is flat until the pointer is on it, as the kit's combo rows are. */
+/* The control takes what it needs and no more, so a setting's name keeps its line. */
+.settings .prow-end { flex: 0 1 auto; min-width: 0; }
+.settings .prow select.select { max-width: 240px; }
+/* The field gives way to a long name rather than pushing it onto a second line. */
+.settings .prow .prow-entry { flex: 0 1 260px; width: auto; min-width: 140px; max-width: 100%; }
+.settings .prow .prow-area { width: 100%; min-height: 72px; padding: 8px 10px; resize: vertical;
+  line-height: 1.45; }
+.settings .prow .note { font-size: var(--fs-sm); }
+.settings .subsec { margin-top: 0; }
 .settings details.adv { margin-top: 10px; }
 .settings details.adv > summary { cursor: pointer; color: var(--text-2); font-size: var(--fs-sm);
   font-weight: 600; padding: 4px 0; list-style: none; }
@@ -127,19 +203,8 @@ table.providers .tool-name { font-family: var(--sans); }
 .settings details.adv > summary:hover { color: var(--text); }
 .settings details.adv > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
   border-radius: 4px; }
-.ctl select.select { flex: 0 1 260px; }
-/* The control with its unit and note, then a fixed column for Reset, so it lines up across the
-   control types and is empty where the value is the default. */
-.ctl { display: grid; grid-template-columns: minmax(0, 1fr) 56px; column-gap: 8px;
-  align-items: start; min-width: 0; }
-.ctl-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; min-height: 28px; }
-.ctl-reset { display: flex; justify-content: flex-end; align-items: center; min-height: 28px; }
-.ctl .input { flex: 0 1 360px; min-width: 100px; }
-.ctl .input.num { flex: 0 0 110px; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.ctl .input.list { flex: 1 1 360px; max-width: 480px; min-height: 0; font-family: var(--sans); }
-.ctl .unit { color: var(--text-2); font-size: var(--fs-sm); }
-.switch-line { display: inline-flex; align-items: center; cursor: pointer; }
-.readonly { font-size: var(--fs); color: var(--text-2); overflow-wrap: anywhere; }
+/* The conversation's choice stands under its name, across the row. */
+.settings .prow.stack .conv-choice { max-width: none; }
 
 /* The Conversation: shared with the other Kai apps, or this computer's own. */
 .conv-choice { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; max-width: 560px; }
@@ -148,8 +213,9 @@ table.providers .tool-name { font-family: var(--sans); }
 .radio-text { display: flex; flex-direction: column; gap: 1px; }
 .radio-title { font-size: var(--fs); color: var(--text); }
 .radio-sub { font-size: var(--fs-sm); color: var(--text-3); }
-.own-name { display: flex; flex-direction: column; gap: 4px; margin-left: 22px; padding: 8px 10px;
-  border-left: 2px solid var(--accent); background: var(--bg0); border-radius: 0 6px 6px 0; }
+.own-name { display: flex; flex-direction: column; gap: 4px; margin-left: 22px; padding: 10px 12px;
+  border-left: 2px solid var(--accent); background: var(--well);
+  border-radius: 0 var(--r-item) var(--r-item) 0; }
 .own-name .own-label { font-size: var(--fs-sm); color: var(--text-2); }
 .own-name .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .own-name .input { flex: 0 1 320px; min-width: 120px; }
@@ -158,56 +224,97 @@ table.providers .tool-name { font-family: var(--sans); }
 /* ---------- Personality: the kit's profile editor (ProfilesPanel; its own layout is the kit's
    profiles.css). The controls it uses that the kit leaves to its host, as lmgw-ui's app.css draws
    them, in the same tokens. ---------- */
+/* Disabled is a state, not a variant: the accent fill goes, so nothing still reads as the thing
+   to press (lmgw-ui's app.css). */
 .btn:disabled { opacity: .5; cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover:not(:disabled) { background: var(--accent-hi); border-color: var(--accent-hi); }
-.btn.primary:disabled { background: var(--surface); border-color: var(--border-strong);
-  color: var(--text); }
-.btn.danger { color: var(--err); border-color: var(--err); background: none; }
-.btn.danger:hover:not(:disabled) { background: var(--err-bg); }
-.btn.ghost:hover:not(:disabled) { background: var(--surface-hi); color: var(--text); }
+.btn:is(.primary, .suggested) { background: var(--accent); color: var(--accent-ink); }
+.btn:is(.primary, .suggested):hover:not(:disabled) { background: var(--accent-hi); }
+.btn:is(.primary, .suggested):disabled { background: var(--ctl); color: var(--text); }
+.btn:is(.danger, .destructive) { color: var(--err); background: var(--ctl); }
+.btn:is(.danger, .destructive):hover:not(:disabled) { background: var(--err-bg); }
 .spacer { flex: 1 1 auto; }
 .chip.info { color: var(--accent); border-color: transparent; background: var(--accent-bg); }
-.chip.off { color: var(--text-3); border-color: transparent; background: var(--surface-hi); }
+.chip.off { color: var(--text-3); border-color: transparent; background: var(--ctl); }
 .input.ta { height: auto; min-height: 72px; width: 100%; padding: 8px 10px; resize: vertical;
   font-size: var(--fs-sm); line-height: 1.45; }
-.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px;
+/* A toggle group and a filter chip, in the kit's control tones (the picked part is --ctl-on). */
+.seg { display: inline-flex; background: var(--ctl); border-radius: var(--r-item);
   overflow: hidden; }
 .seg-btn { border: 0; background: none; color: var(--text-2); cursor: pointer;
-  font: 500 var(--fs-sm) var(--sans); padding: 4px 12px; }
-.seg-btn.active { background: var(--accent); color: var(--accent-ink); }
-.facet { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-strong);
-  background: none; color: var(--text-2); font: 500 var(--fs-sm) var(--sans); cursor: pointer;
+  font: 500 var(--fs-sm) var(--sans); padding: 5px 12px; }
+.seg-btn:hover { color: var(--text); background: var(--hover); }
+.seg-btn.active { background: var(--ctl-on); color: var(--text); }
+.facet { height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid transparent;
+  background: var(--ctl); color: var(--text-2); font: 500 var(--fs-sm) var(--sans); cursor: pointer;
   display: inline-flex; align-items: center; white-space: nowrap; }
-.facet:hover { color: var(--text); background: var(--surface-hi); }
-.facet.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.facet:hover { color: var(--text); background: var(--ctl-hover); }
+.facet.on { background: var(--accent-bg); color: var(--accent); }
 .field-grid { display: grid; gap: 10px 14px; align-items: end;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--field-min, 220px), 100%), 1fr)); }
 .field-grid > .field { margin-top: 0; min-width: 0; }
+/* Inside a grid a control takes its cell, as on lmgw's own pages: a model picker wider than its
+   column would otherwise run into the next one (the Test section's Model beside its Text/Voice). */
+.field-grid :is(.input, .select) { display: block; width: 100%; }
+.field-grid .select-btn { display: flex; width: 100%; }
 .field-hint { font-size: 11.5px; color: var(--text-3); margin-top: 4px; line-height: 1.4; }
 .field-warn { font-size: 11.5px; color: var(--amber); margin-top: 4px; }
 
 /* The page's header: what Kai's conversation talks with, above the editor. */
 .conv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 14px;
-  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg0); }
+  padding: 12px 14px; border-radius: var(--r-box); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--card-line); }
 .conv .now { font-size: var(--fs); }
 .conv .now b { color: var(--accent); font-weight: 600; }
 .conv .facts { color: var(--text-2); font-size: var(--fs-sm); }
 .conv .how { flex-basis: 100%; color: var(--text-3); font-size: var(--fs-sm); }
-.unpaired { padding: 12px; border: 1px solid var(--border); border-radius: 8px;
-  color: var(--text-2); }
+.unpaired { padding: 14px; border-radius: var(--r-box); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--card-line); color: var(--text-2); }
 .pf-panel .field label { display: block; font-size: var(--fs-sm); font-weight: 500;
   color: var(--text-2); margin-bottom: 4px; }
 .pf-panel .field + .field { margin-top: 8px; }
+/* The kit lays the editor out itself now (its boxed preference rows); the window only holds it to
+   a readable width. */
+.pf-editor { max-width: 960px; }
 
-/* The Desktop page's remote-control permission (WP16c). */
-.remote-control { display: flex; flex-direction: column; gap: 6px; }
-.remote-control p { margin: 0; }
+/* The Desktop page's remote-control permission (WP16c), its own boxed row. */
 .remote-control .hint { color: var(--text-3); font-size: var(--fs-sm); }
 
-/* The Firefox section's extension block: connected now, and the install entry. */
-.firefox-ext { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 10px; }
-.firefox-ext p { margin: 0; }
+/* ---------- explanations behind an ⓘ ---------- */
+/* The button: a small round "i" beside a name; lit while its explanation is open. */
+.info-btn { display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid var(--text-3);
+  background: none; color: var(--text-3); font: italic 600 11px/1 Georgia, serif; cursor: pointer;
+  vertical-align: middle; margin-left: 6px; }
+.info-btn:hover, .info-btn.on { color: var(--accent); border-color: var(--accent); }
+.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Its window: a small box under the ⓘ, over the page, until a click elsewhere or Esc. */
+.info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+.info-pop { position: absolute; top: calc(100% + 6px); left: -6px; z-index: 40; display: block;
+  width: max-content; max-width: min(340px, 70vw); padding: 10px 12px; border-radius: var(--r-box);
+  border: 0; background: var(--popover); color: var(--text);
+  box-shadow: 0 0 0 1px var(--card-line), var(--shadow); font: 400 var(--fs-sm)/1.45 var(--sans);
+  text-align: left; white-space: normal; text-transform: none; letter-spacing: normal; cursor: auto; }
+.info-pop[hidden] { display: none; }
+.info-pop > * { display: block; }
+.info-pop > * + * { margin-top: 4px; }
+.info-pop .tool-desc, .info-pop .field-hint { color: var(--text); font-size: var(--fs-sm); margin: 0; }
+.info-pop code, .info-pop .tool-key { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+/* Beside a setting's name it opens rightward, over the row's own control. */
+.settings .prow-title .info-btn { margin-left: 6px; }
+.settings .prow-title .info-pop { left: -6px; right: auto; }
+.check-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+/* A legend that starts folded: "ⓘ What do the choices mean?". */
+.legend-box { margin: 0 0 14px; }
+.legend-box > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none;
+  cursor: pointer; color: var(--text-2); font-size: var(--fs-sm); }
+.legend-box > summary::-webkit-details-marker { display: none; }
+.legend-box > summary .info-btn { margin-left: 0; }
+.legend-box[open] > summary .info-btn, .legend-box > summary:hover .info-btn { color: var(--accent);
+  border-color: var(--accent); }
+.legend-box[open] > summary { margin-bottom: 8px; }
+.legend-box .providers-legend, .legend-box .tools-legend { margin-bottom: 0; }
+/* The Firefox section's extension row: connected now, and the install entry. */
+.firefox-ext { margin-bottom: 16px; }
 .firefox-ext .firefox-status { color: var(--text-2); }
 .firefox-ext .firefox-status.connected { color: var(--text); font-weight: 500; }
 .firefox-ext .hint { color: var(--text-3); font-size: var(--fs-sm); }

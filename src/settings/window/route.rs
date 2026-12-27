@@ -104,6 +104,18 @@ pub enum Routed {
     RemoteControl {
         forget: bool,
     },
+    /// A window button of the page's own bar (the window carries no title bar of the desktop's,
+    /// as lmgw's does not): minimize, maximize or restore, close.
+    Window(WindowAction),
+}
+
+/// What the page's window buttons ask of the window itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowAction {
+    Minimize,
+    /// Maximize, or restore a maximized window: the one button does both, as the desktop's does.
+    ToggleMaximize,
+    Close,
 }
 
 pub fn route(req: &Incoming<'_>) -> Routed {
@@ -139,6 +151,9 @@ pub fn route(req: &Incoming<'_>) -> Routed {
         ("POST", "/api/restart") => Routed::Restart,
         ("GET", "/api/remote-control") => Routed::RemoteControl { forget: false },
         ("POST", "/api/remote-control/forget") => Routed::RemoteControl { forget: true },
+        ("POST", "/api/window/minimize") => Routed::Window(WindowAction::Minimize),
+        ("POST", "/api/window/maximize") => Routed::Window(WindowAction::ToggleMaximize),
+        ("POST", "/api/window/close") => Routed::Window(WindowAction::Close),
         ("POST", "/api/apply") => match serde_json::from_slice::<Request>(req.body) {
             // The page does not show routines yet: switching one on is the tray's and
             // routine_enable's, which show it in full first (switching one off is fine).
@@ -161,7 +176,10 @@ pub fn route(req: &Incoming<'_>) -> Routed {
             | "/api/browser/install"
             | "/api/restart"
             | "/api/remote-control"
-            | "/api/remote-control/forget",
+            | "/api/remote-control/forget"
+            | "/api/window/minimize"
+            | "/api/window/maximize"
+            | "/api/window/close",
         ) => Routed::Answer(Answer::text(405, "wrong method")),
         ("GET", path) if !path.starts_with("/api/") => Routed::Answer(page_or_asset(path)),
         _ => Routed::Answer(Answer::text(404, "not found")),

@@ -62,12 +62,25 @@ impl<S: SecretStore, L: LmgwLink, A: AudioPort, V: VoiceLink> Core<S, L, A, V> {
     /// The confirmation's "always allow" box: the tool runs unasked for trusted callers from now
     /// on, written as the settings window would. A refusal (the file does not load, it cannot be
     /// written) is said, since the owner expects no dialog next time.
+    ///
+    /// Only for a tool of the contract the box may be offered for (`policy::always_allowable`),
+    /// checked here again: whatever sends the command, it widens no K24 tool, no routine and no
+    /// configuration tool.
     pub(super) async fn allow_always(&mut self, tool: &str) {
         let request = settings::Request::ToolState {
             tool: tool.to_owned(),
             state: Some(crate::host::settings::ToolState::AllowTrusted),
         };
-        match self.apply_request(request).await {
+        let allowable = kai_desktop::contract::find(tool)
+            .is_some_and(|(_, spec)| crate::host::policy::always_allowable(spec));
+        let applied = if allowable {
+            self.apply_request(request).await.map(|_| ())
+        } else {
+            Err(settings::Refusal::plain(format!(
+                "\"always allow\" is not offered for {tool}; Settings \u{2192} Tools sets it"
+            )))
+        };
+        match applied {
             Ok(_) => tracing::info!(
                 tool,
                 "policy.tools: allow_trusted, from the confirmation's \"always allow\""
@@ -100,8 +113,14 @@ impl<S: SecretStore, L: LmgwLink, A: AudioPort, V: VoiceLink> Core<S, L, A, V> {
     async fn take_config(&mut self, config: Config) {
         let policy_changed = Policy::of(&config) != Policy::of(&self.config);
         let screenshots_changed = config.delegate.screenshots != self.config.delegate.screenshots;
+        let language_changed = config.ui.language != self.config.ui.language;
         let renamed = config.conversation.folder_name != self.config.conversation.folder_name;
         self.config = config;
+        if language_changed {
+            crate::i18n::set(self.config.ui.language);
+            // The tray's menu is built again in the new language.
+            self.model_tx.send_modify(|_| {});
+        }
         if renamed {
             self.switch_conversation().await;
         }

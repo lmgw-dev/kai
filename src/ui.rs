@@ -31,6 +31,7 @@ use tokio::sync::{mpsc, oneshot};
 
 use crate::audio::LevelTaps;
 use crate::core::{Command, PasteError};
+use crate::i18n::tr;
 use crate::overlay::{self, OverlayCmd, RingSettings};
 use crate::pairing::{FactLine, PairFacts, PairingLink};
 use crate::settings::window::SettingsWindow;
@@ -80,14 +81,24 @@ pub struct ConfirmRequest {
 /// The confirmation dialog's lines, in order.
 pub fn confirm_lines(r: &ConfirmRequest) -> Vec<FactLine> {
     let mut lines = vec![FactLine::Plain(
-        "A pairing link asks Kai to pair with this gateway: Kai makes a key of its own and enrols \
-         it with the link's one-time token, then you confirm the code Kai shows on lmgw's Devices \
-         card. Pair only if you just opened the link from lmgw's Devices card; Cancel changes \
-         nothing."
-            .into(),
+        tr(
+            "A pairing link asks Kai to pair with this gateway: Kai makes a key of its own and enrols \
+             it with the link's one-time token, then you confirm the code Kai shows on lmgw's Devices \
+             card. Pair only if you just opened the link from lmgw's Devices card; Cancel changes \
+             nothing.",
+        )
+        .into(),
     )];
-    lines.extend(r.facts.lines());
+    lines.extend(r.facts.lines().iter().map(localized));
     lines
+}
+
+/// A fact or warning in the owner's language (`ui.language`), as far as the catalog knows it.
+fn localized(line: &FactLine) -> FactLine {
+    match line {
+        FactLine::Plain(t) => FactLine::Plain(crate::i18n::tr_text(t)),
+        FactLine::Warning(t) => FactLine::Warning(crate::i18n::tr_text(t)),
+    }
 }
 
 /// The open paste dialog: its window, the pairing its facts are shown against, and how to show
@@ -250,9 +261,12 @@ pub fn build_confirm_dialog(
     cmds: mpsc::UnboundedSender<Command>,
     req: &ConfirmRequest,
 ) -> (gtk::Window, Rc<Cell<bool>>) {
-    let (window, body) = window("Kai: confirm the pairing");
+    let (window, body) = window(tr("Kai: confirm the pairing"));
     let heading = gtk::Label::new(None);
-    heading.set_markup("<b>Pair Kai with this lmgw?</b>");
+    heading.set_markup(&format!(
+        "<b>{}</b>",
+        glib::markup_escape_text(tr("Pair Kai with this lmgw?"))
+    ));
     heading.set_xalign(0.0);
     body.pack_start(&heading, false, false, 0);
     for line in confirm_lines(req) {
@@ -260,8 +274,8 @@ pub fn build_confirm_dialog(
     }
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     buttons.set_halign(gtk::Align::End);
-    let cancel = gtk::Button::with_label("Cancel");
-    let pair = gtk::Button::with_label("Pair with this gateway");
+    let cancel = gtk::Button::with_label(tr("Cancel"));
+    let pair = gtk::Button::with_label(tr("Pair with this gateway"));
     cancel.set_can_default(true);
     buttons.pack_start(&cancel, false, false, 0);
     buttons.pack_start(&pair, false, false, 0);
@@ -320,7 +334,7 @@ fn show_tool_dialog(req: crate::host::confirm::ConfirmRequest) {
 /// arguments scroll, the buttons stay below them.
 pub fn build_tool_dialog(req: crate::host::confirm::ConfirmRequest) -> gtk::Window {
     use crate::host::confirm::{Button, DialogModel, Tick, args_max_height};
-    let (window, body) = window("Kai: confirm a tool call");
+    let (window, body) = window(tr("Kai: confirm a tool call"));
     let (text, model) = DialogModel::new(req);
     let model = Rc::new(RefCell::new(model));
     let heading = gtk::Label::new(None);
@@ -373,7 +387,7 @@ pub fn build_tool_dialog(req: crate::host::confirm::ConfirmRequest) -> gtk::Wind
     buttons.set_halign(gtk::Align::End);
     body.pack_end(&buttons, false, false, 0);
     for b in Button::ALL {
-        let button = gtk::Button::with_label(b.label());
+        let button = gtk::Button::with_label(tr(b.label()));
         buttons.pack_start(&button, false, false, 0);
         if b == Button::DEFAULT {
             button.set_can_default(true);
@@ -489,16 +503,18 @@ fn build_paste_dialog(
     cmds: mpsc::UnboundedSender<Command>,
     current: Option<String>,
 ) -> PasteDialog {
-    let (window, body) = window("Pair with lmgw");
+    let (window, body) = window(tr("Pair with lmgw"));
     let current = Rc::new(RefCell::new(current));
 
     let intro = line_label(&FactLine::Plain(
-        "Paste the pairing link that lmgw shows when you pair a device (Usage → Keys → Devices). \
-         It starts with lmgw-pair: and carries a one-time token: Kai makes a key of its own, which \
-         stays in the wallet, and enrols it with lmgw. Check the gateway and the device below \
-         before you press Pair, then confirm the code Kai shows on lmgw's Devices card. Once \
-         paired, Kai clears the link from the clipboard; Klipper's history may still hold a copy."
-            .into(),
+        tr(
+            "Paste the pairing link that lmgw shows when you pair a device (Connect → Apps & devices). \
+             It starts with lmgw-pair: and carries a one-time token: Kai makes a key of its own, which \
+             stays in the wallet, and enrols it with lmgw. Check the gateway and the device below \
+             before you press Pair, then confirm the code Kai shows on lmgw's Devices card. Once \
+             paired, Kai clears the link from the clipboard; Klipper's history may still hold a copy.",
+        )
+        .into(),
     ));
     intro.set_selectable(false);
 
@@ -517,8 +533,8 @@ fn build_paste_dialog(
 
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     buttons.set_halign(gtk::Align::End);
-    let cancel = gtk::Button::with_label("Cancel");
-    let pair = gtk::Button::with_label("Pair");
+    let cancel = gtk::Button::with_label(tr("Cancel"));
+    let pair = gtk::Button::with_label(tr("Pair"));
     pair.style_context().add_class("suggested-action");
     pair.set_sensitive(false);
     buttons.pack_start(&cancel, false, false, 0);
@@ -542,7 +558,7 @@ fn build_paste_dialog(
             }
             let (lines, ok) = paste_lines(&e.text(), c.borrow().as_deref());
             for line in &lines {
-                f.pack_start(&line_label(line), false, false, 0);
+                f.pack_start(&line_label(&localized(line)), false, false, 0);
             }
             f.show_all();
             p.set_sensitive(ok);
@@ -566,10 +582,10 @@ fn build_paste_dialog(
             .send(Command::PairPasted { link, shown, reply })
             .is_err()
         {
-            return show_error(&message, "Kai is quitting");
+            return show_error(&message, tr("Kai is quitting"));
         }
         button.set_sensitive(false);
-        message.set_text("Pairing with lmgw…");
+        message.set_text(tr("Pairing with lmgw…"));
         let (w, c, r, button, message, entry) = (
             w.clone(),
             c.clone(),
@@ -591,13 +607,13 @@ fn build_paste_dialog(
                         *c.borrow_mut() = current.clone();
                     }
                     r();
-                    show_error(&message, &e.to_string());
+                    show_error(&message, &crate::i18n::tr_text(&e.to_string()));
                 }
                 Ok(Err(e)) => {
-                    show_error(&message, &e.to_string());
+                    show_error(&message, &crate::i18n::tr_text(&e.to_string()));
                     button.set_sensitive(true);
                 }
-                Err(_) => show_error(&message, "Kai is quitting"),
+                Err(_) => show_error(&message, tr("Kai is quitting")),
             }
         });
     });

@@ -10,6 +10,7 @@ use leptos::task::spawn_local;
 
 use crate::api;
 use crate::app::{Note, NoteSignal, NoteView};
+use crate::i18n::t;
 use crate::model;
 use crate::wire;
 
@@ -56,20 +57,26 @@ pub(crate) fn FirefoxExtension() -> impl IntoView {
         })
     };
     view! {
-        <div class="firefox-ext">
-            <p class="firefox-status" class:connected=move || linked.get().is_some_and(|n| n > 0)>
-                {move || model::firefox_link_line(linked.get())}
-            </p>
-            <Show when=move || install.get()>
-                <div class="ctl-main">
-                    <button type="button" class="btn primary" prop:disabled=move || opening.get()
-                        on:click=open>
-                        "Install Kai for Firefox"
-                    </button>
+        // The extension's own row, boxed above the section's settings (lmgw's action row).
+        <div class="firefox-ext boxed">
+            <div class="prow">
+                <div class="prow-text">
+                    <span class="prow-title firefox-status"
+                        class:connected=move || linked.get().is_some_and(|n| n > 0)>
+                        {move || model::firefox_link_line(linked.get())}
+                    </span>
+                    <span class="prow-sub hint">{move || help.get()}</span>
+                    <NoteView note=note/>
                 </div>
-            </Show>
-            <p class="hint">{move || help.get()}</p>
-            <NoteView note=note/>
+                <Show when=move || install.get()>
+                    <div class="prow-end">
+                        <button type="button" class="btn primary" prop:disabled=move || opening.get()
+                            on:click=open>
+                            {t("Install Kai for Firefox")}
+                        </button>
+                    </div>
+                </Show>
+            </div>
         </div>
     }
 }

@@ -14,17 +14,19 @@
 set -euo pipefail
 remote="$1" url="$2"
 
-# The private origin, compared exactly: it gets everything.
-while read -r own; do
-    if [[ -n "$own" && "$url" == "$own" ]]; then exit 0; fi
-done < <(git remote get-url --all origin 2>/dev/null; git remote get-url --push --all origin 2>/dev/null)
-
+# GitHub first, before any exemption: not even the private origin's own URL may be one (a
+# misconfigured origin must not turn the guard off).
 shopt -s nocasematch
 if [[ "$url" == *github.com* && "${KAI_PUBLISH:-}" != "1" ]]; then
     echo "pre-push: refusing to push to GitHub ($url). Publish with scripts/publish-github.sh." >&2
     exit 1
 fi
 shopt -u nocasematch
+
+# The private origin, compared exactly: it gets everything.
+while read -r own; do
+    if [[ -n "$own" && "$url" == "$own" ]]; then exit 0; fi
+done < <(git remote get-url --all origin 2>/dev/null; git remote get-url --push --all origin 2>/dev/null)
 
 old_root=89dae3db1697e14887872af3b99f09f0b873e685
 git --no-replace-objects cat-file -e "$old_root^{commit}" 2>/dev/null || exit 0   # not here: nothing to leak

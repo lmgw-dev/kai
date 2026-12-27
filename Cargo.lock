@@ -1591,7 +1591,7 @@ dependencies = [
 
 [[package]]
 name = "kai"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ashpd",
  "async-channel",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "kai-browser-host"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "libc",
  "serde",
@@ -1662,7 +1662,7 @@ dependencies = [
 
 [[package]]
 name = "kai-delegate"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "tokio",
@@ -1671,7 +1671,7 @@ dependencies = [
 
 [[package]]
 name = "kai-desktop"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
 ]
@@ -1764,7 +1764,7 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "lmgw-api-types"
-version = "0.6.0"
+version = "0.9.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1772,7 +1772,7 @@ dependencies = [
 
 [[package]]
 name = "lmgw-client"
-version = "0.6.0"
+version = "0.9.0"
 dependencies = [
  "lmgw-api-types",
  "rustls",
@@ -1783,15 +1783,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "lmgw-private"
+version = "0.9.0"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "lmgw-update"
-version = "0.6.0"
+version = "0.9.0"
 dependencies = [
  "hex",
  "libc",
+ "lmgw-private",
  "reqwest",
  "serde",
  "sha2",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

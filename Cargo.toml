@@ -1,6 +1,6 @@
 [package]
 name = "kai"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 description = "A Plasma client of lmgw, the local model gateway: voice at any time, tray state, overlays, desktop MCP tools"
 license = "MIT"

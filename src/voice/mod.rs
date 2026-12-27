@@ -76,8 +76,10 @@ pub use thread::Why;
 /// The session's audio chunks: 20 ms of PCM16 at 24 kHz (§5.3).
 pub const CHUNK: usize = 480;
 
-/// The tray's name for a thread lmgw has not titled yet (its own word for a new thread).
-pub const UNTITLED: &str = "New chat";
+/// The tray's name for a thread with an empty title: lmgw's own word for a conversation it has not
+/// titled yet (`store::UNTITLED` in lmgw 0.9.0, which its Chat's head also shows for an empty one).
+/// A thread's title is data, so it is shown as is in every language.
+pub const UNTITLED: &str = "New conversation";
 
 /// The tooltip's line while the screen is locked (the lock's own line says the rest).
 const LOCK_NOTE: &str = "the screen locked: Kai stopped listening and speaking, and stays idle \
@@ -732,7 +734,7 @@ impl<L: VoiceLink> Voice<L> {
             mode: self.mode,
             muted: self.muted,
             shown,
-            // An untitled thread is named as the dashboard's button names a new one.
+            // An untitled thread is named as lmgw's Chat names it.
             thread: self.thread.as_ref().map(|t| {
                 if t.title.trim().is_empty() {
                     UNTITLED.to_owned()

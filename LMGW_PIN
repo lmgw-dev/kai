@@ -14,6 +14,6 @@
 #                (`scripts/lmgw-pin.sh verify-tree` fails on any other) and what `just rpm` stages
 #                the four crates and lmgw's workspace root from (`git archive`), so the RPM is the
 #                same whatever the checkout holds
-lmgw_commit a244ad8af5e0e5c1a5a946774bd824ffc5098126
-lmgw_tag v0.6.0
-lmgw_tree b5aecd10d2e28d85a3388600f75550b2a4d598c5
+lmgw_commit 16e6a5bd6bd7b771e8e0ed710280984b7d478623
+lmgw_tag v0.9.0
+lmgw_tree 559e3174fb5a51891126b696ffe362e0734b12bb

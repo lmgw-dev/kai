@@ -20,6 +20,7 @@ mod delegate;
 mod desktop;
 mod dnd;
 mod host;
+mod i18n;
 mod instance;
 mod jobs;
 mod launch;
@@ -317,6 +318,11 @@ fn setup() -> Option<Setup> {
         Ok((_, config)) => config.dbus.timeout(),
         Err(_) => config::DbusConfig::default().timeout(),
     };
+    // What this process shows, a pairing handler's refusal too, reads in the owner's language
+    // (`ui.language`) from here on.
+    if let Ok((_, config)) = &loaded {
+        i18n::set(config.ui.language);
+    }
     // The timer is made inside the runtime (a `timeout` built outside it panics).
     let bus = match rt
         .block_on(async { tokio::time::timeout(timeout, zbus::Connection::session()).await })

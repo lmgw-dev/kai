@@ -184,7 +184,8 @@ live-check-conversation clip="target/live-audio/clip.wav" lmgw="../lmgw":
 # (packaging/Containerfile) is built once. Only target/rpm is mounted (:Z): staged sources, the
 # cargo registry and target caches, the output in target/rpm/out/x86_64/. The window's page (ui/) is
 # built there with trunk (`packaging/build-rpm.sh --page-only` stops after it). lmgw-client,
-# lmgw-api-types, lmgw-update and lmgw-ui-kit come from the tree LMGW_PIN names, read with `git archive` from
+# lmgw-api-types, lmgw-update, lmgw-ui-kit and lmgw-private (lmgw-update takes it on Windows, and cargo resolves
+# path dependencies for every target) come from the tree LMGW_PIN names, read with `git archive` from
 # the lmgw checkout Cargo.toml's path names (or LMGW_DIR), whatever that checkout has checked out.
 # KAI_UPDATE_MANIFEST_URL / KAI_UPDATE_DEPLOY_TOKEN, when set, bake in an update feed; unset (a
 # local build), the RPM has none.
@@ -334,11 +335,11 @@ browser-dev:
     scripts/browser-dev.sh install "{{browser_host}}"
 
 # kai-firefox WP10's acceptance runs (its design §6.6, §11): Eyes and Hands on the fixture site
-# through Kai's real browser server, provider and policy (the hands-and-eyes switch on, the fixture
-# site `act`, defaults otherwise), with a scripted model, the owner's answers and a speech that
-# keeps what Kai says without playing it. kai-firefox's tests/accept/launch.mjs starts the site and
-# a headless Firefox (node, Firefox 159) whose kai-browser-host is this checkout's. The report is
-# target/browser-accept/<time>/report.txt.
+# through Kai's real browser server, provider and policy (the hands-and-eyes switch and
+# announcements on, the fixture site `act`, defaults otherwise), with a scripted model, the owner's
+# answers and a speech that keeps what Kai says without playing it. kai-firefox's
+# tests/accept/launch.mjs starts the site and a headless Firefox (node, Firefox 159) whose
+# kai-browser-host is this checkout's. The report is target/browser-accept/<time>/report.txt.
 [doc("kai-firefox's acceptance runs (Eyes, Hands) through Kai's real tool path, headless")]
 browser-accept firefox="../kai-firefox":
     cargo build --workspace --bin kai-browser-host
